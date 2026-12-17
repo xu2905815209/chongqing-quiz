@@ -13,9 +13,21 @@ if not isinstance(data, list) or not data:
 
 errors, warnings = [], []
 seen = set()
+seen_ids = set()
+CHAPTERS = {
+    "mech-structure": "机构组成与自由度", "linkage": "平面连杆机构", "cam": "凸轮机构",
+    "gear-geometry": "齿轮啮合原理与几何", "gear-train": "轮系",
+    "intermittent": "其他常用机构（间歇/螺旋等）", "dynamics-balance": "机械运转、调速与平衡",
+    "design-basics": "机械设计总论（强度/摩擦磨损润滑/材料）", "threaded-joint": "螺纹连接",
+    "key-pin-joint": "键、花键与销连接", "belt-drive": "带传动", "chain-drive": "链传动",
+    "gear-design": "齿轮传动设计与强度", "worm-drive": "蜗杆传动", "shaft": "轴",
+    "rolling-bearing": "滚动轴承", "sliding-bearing": "滑动轴承",
+    "coupling-spring": "联轴器、离合器与弹簧",
+}
+chapter_counts = Counter()
 for i, q in enumerate(data):
     tag = f"#{i} {q.get('year')}-{q.get('number')}"
-    for f in ("year", "number", "stem", "options", "answer", "source"):
+    for f in ("id", "year", "number", "chapter_id", "chapter", "stem", "options", "answer", "source"):
         if f not in q:
             errors.append(f"{tag}: missing field {f}")
     if errors and len(errors) > 50:
@@ -24,6 +36,17 @@ for i, q in enumerate(data):
     if key in seen:
         errors.append(f"{tag}: duplicate year+number")
     seen.add(key)
+    qid = q.get("id")
+    if qid in seen_ids:
+        errors.append(f"{tag}: duplicate id {qid}")
+    seen_ids.add(qid)
+    cid = q.get("chapter_id")
+    if cid not in CHAPTERS:
+        errors.append(f"{tag}: unknown chapter_id {cid}")
+    elif q.get("chapter") != CHAPTERS[cid]:
+        errors.append(f"{tag}: chapter name {q.get('chapter')} != {CHAPTERS[cid]}")
+    else:
+        chapter_counts[cid] += 1
     opts = q.get("options") or {}
     if not isinstance(opts, dict) or len(opts) < 2:
         errors.append(f"{tag}: options must be an object with >=2 entries")
@@ -54,6 +77,8 @@ for i, q in enumerate(data):
 years = Counter(q.get("year") for q in data)
 print(f"total: {len(data)} questions")
 print("by year:", dict(sorted((str(k), v) for k, v in years.items())))
+print("by chapter:", dict(chapter_counts))
+print(f"chapter coverage: {sum(chapter_counts.values())}/{len(data)}")
 for w in warnings[:20]:
     print("WARN:", w)
 if errors:

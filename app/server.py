@@ -3,7 +3,7 @@
 
 Env: QUIZ_PASSWORD (required), QUIZ_PORT (default 8090), QUIZ_DATA (questions.json path)
 """
-import hashlib, hmac, json, os, secrets, time
+import base64, hashlib, hmac, json, os, secrets, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.cookies import SimpleCookie
 from urllib.parse import urlparse
@@ -60,6 +60,29 @@ def load_page():
     with open(os.path.join(BASE, "index.html"), encoding="utf-8") as f:
         return f.read()
 
+STATIC = {"/sw.js": ("sw.js", "text/javascript; charset=utf-8"),
+          "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json; charset=utf-8"),
+          "/icon.svg": ("icon.svg", "image/svg+xml")}
+
+def offline_bundle():
+    qs = load_questions()
+    images = {}
+    for q in qs:
+        paths = [q.get("image")] + list((q.get("option_images") or {}).values())
+        for rel in paths:
+            if rel and rel not in images:
+                fp = os.path.join(BASE, "images", os.path.basename(rel))
+                if os.path.isfile(fp):
+                    ext = os.path.splitext(fp)[1].lower().lstrip(".")
+                    mime = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg",
+                            "webp": "image/webp", "gif": "image/gif", "svg": "image/svg+xml"}.get(ext, "application/octet-stream")
+                    with open(fp, "rb") as f:
+                        images[rel] = "data:%s;base64,%s" % (mime, base64.b64encode(f.read()).decode())
+    payload = json.dumps({"questions": qs, "images": images}, ensure_ascii=False, sort_keys=True)
+    version = hashlib.sha256(payload.encode()).hexdigest()
+    return {"version": version, "count": len(qs), "image_count": len(images),
+            "questions": qs, "images": images}
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -84,6 +107,32 @@ class H(BaseHTTPRequestHandler):
         p = urlparse(self.path).path
         if p == "/":
             self.send_body(200, load_page(), "text/html; charset=utf-8")
+        elif p in STATIC:
+            name, ctype = STATIC[p]
+            fp = os.path.join(BASE, name)
+            if os.path.isfile(fp):
+                with open(fp, "rb") as f:
+                    self.send_body(200, f.read(), ctype)
+            else:
+                self.send_body(404, '{"error":"not found"}')
+        elif p == "/api/highfreq":
+            if not self.authed():
+                self.send_body(401, '{"error":"unauthorized"}')
+            else:
+                fp = os.path.join(BASE, "highfreq-notes.md")
+                if os.path.isfile(fp):
+                    with open(fp, encoding="utf-8") as f:
+                        self.send_body(200, f.read(), "text/plain; charset=utf-8")
+                else:
+                    self.send_body(404, '{"error":"not found"}')
+        elif p in ("/api/offline-bundle", "/api/offline-version"):
+            if not self.authed():
+                self.send_body(401, '{"error":"unauthorized"}')
+            else:
+                b = offline_bundle()
+                if p.endswith("version"):
+                    b = {"version": b["version"], "count": b["count"], "image_count": b["image_count"]}
+                self.send_body(200, json.dumps(b, ensure_ascii=False))
         elif p == "/api/questions":
             if not self.authed():
                 self.send_body(401, '{"error":"unauthorized"}')
