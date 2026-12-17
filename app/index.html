@@ -232,8 +232,8 @@ const fb=$("feedback");fb.className="feedback "+(ok?"ok":"bad");
 fb.innerHTML=(ok?"✓ 回答正确":"✗ 回答错误，已加入错题本")+" · 正确答案 <b>"+esc(ans)+"</b>"+(q.explanation?'<div class="expl">解析：'+esc(q.explanation)+"</div>":"");
 $("wrongBtn").textContent="☆ "+(wrong[q.id]?"移出错题本":"加入错题本");
 }
-$("prevBtn").onclick=()=>{if(viewCtx==="math2card"){if(m2Idx>0){m2Idx--;renderFormula();}}else if(viewCtx==="exam"){if(examIdx>0){examIdx--;focusStem=true;renderExam();}}else if(viewCtx==="review"){if(reviewIdx>0){reviewIdx--;focusStem=true;renderReview();}}else if(idx>0){idx--;focusStem=true;renderQuestion();}};
-$("nextBtn").onclick=()=>{if(viewCtx==="math2card"){if(m2Idx<m2Queue.length-1){m2Idx++;renderFormula();}}else if(viewCtx==="exam"){if(examIdx<exam.qids.length-1){examIdx++;focusStem=true;renderExam();}}else if(viewCtx==="review"){if(reviewIdx<reviewRec.qids.length-1){reviewIdx++;focusStem=true;renderReview();}}else if(idx<queue.length-1){idx++;focusStem=true;renderQuestion();}};
+$("prevBtn").onclick=()=>{if(viewCtx==="math2card"){if(m2Idx>0){m2Idx--;m2Revealed=m2Mode!=="random";renderFormula();}}else if(viewCtx==="exam"){if(examIdx>0){examIdx--;focusStem=true;renderExam();}}else if(viewCtx==="review"){if(reviewIdx>0){reviewIdx--;focusStem=true;renderReview();}}else if(idx>0){idx--;focusStem=true;renderQuestion();}};
+$("nextBtn").onclick=()=>{if(viewCtx==="math2card"){if(m2Idx<m2Queue.length-1){m2Idx++;m2Revealed=m2Mode!=="random";renderFormula();}}else if(viewCtx==="exam"){if(examIdx<exam.qids.length-1){examIdx++;focusStem=true;renderExam();}}else if(viewCtx==="review"){if(reviewIdx<reviewRec.qids.length-1){reviewIdx++;focusStem=true;renderReview();}}else if(idx<queue.length-1){idx++;focusStem=true;renderQuestion();}};
 $("lightbox").onclick=()=>$("lightbox").style.display="none";
 document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $("yearSel").onchange=e=>{yearFilter=e.target.value;if(mode==="chapter"&&!chapterId)renderChapterList();else{buildQueue();renderQuestion();}};
@@ -558,15 +558,17 @@ $("overviewBtn").onclick=()=>{
   else practiceOverview();};
 
 /* ===== 数学二公式复习包（与825隔离） ===== */
-let M2=[], m2Queue=[], m2Idx=0, m2Mode="all", m2Chapter=null;
+let M2=[], m2Queue=[], m2Idx=0, m2Mode="all", m2Chapter=null, m2Revealed=true;
+const M2_REMOVED=new Set(["m2-p07-4", "m2-p12-8", "m2-p02-3", "m2-p24-1", "m2-p24-2", "m2-p24-3", "m2-p24-4", "m2-p25-1", "m2-p25-2", "m2-p25-3", "m2-p25-4", "m2-p25-5", "m2-p25-6", "m2-p04-1", "m2-p04-2"]);
+function m2Filter(list){return (list||[]).filter(f=>!M2_REMOVED.has(f.id)&&f.category!=="无穷级数");}
 let m2State=LS.get("math2-state",{}); // id -> known|unknown
 let m2Fav=LS.get("math2-fav",{});
 function m2Save(){LS.set("math2-state",m2State);LS.set("math2-fav",m2Fav);}
 async function loadMath2(){
   if(M2.length)return true;
-  try{const r=await fetch("/api/math2-formulas");if(r.ok){M2=await r.json();return true;}}catch(e){}
+  try{const r=await fetch("/api/math2-formulas");if(r.ok){M2=m2Filter(await r.json());return true;}}catch(e){}
   const b=await readOfflineBundle();
-  if(b&&Array.isArray(b.math2)&&b.math2.length){M2=b.math2;return true;}
+  if(b&&Array.isArray(b.math2)&&b.math2.length){M2=m2Filter(b.math2);return M2.length>0;}
   return false;
 }
 function m2Categories(){const m=new Map();M2.forEach(f=>{if(!m.has(f.category))m.set(f.category,[]);m.get(f.category).push(f);});return[...m.entries()];}
@@ -593,20 +595,26 @@ async function showMath2(){
   $("backHome2").onclick=showHome;
   document.querySelectorAll("[data-m2]").forEach(b=>b.onclick=()=>m2Enter(b.dataset.m2));
   $("m2Search").addEventListener("input",e=>{
-    const kw=e.target.value.trim().toLowerCase();if(!kw)return;
-    m2Queue=M2.filter(f=>(f.title+f.formula+f.category).toLowerCase().includes(kw));
-    m2Mode="search";m2Idx=0;renderFormula();});
+    const kw=e.target.value.trim().toLowerCase();
+    let box=$("m2Results");
+    if(!box){box=document.createElement("div");box.id="m2Results";e.target.parentNode.after(box);}
+    if(!kw){box.innerHTML="";return;}
+    const hits=M2.filter(f=>(f.title+f.formula+f.category).toLowerCase().includes(kw));
+    box.innerHTML=hits.length?hits.slice(0,30).map(f=>'<button class="menuitem" data-hit="'+f.id+'"><span>'+esc(f.title)+'</span><small>'+esc(f.category)+'</small></button>').join("")
+      :'<div class="empty">没搜到匹配的公式，换个关键词试试。</div>';
+    box.querySelectorAll("[data-hit]").forEach(b=>b.onclick=()=>{
+      m2Queue=hits;m2Mode="search";m2Idx=hits.findIndex(f=>f.id===b.dataset.hit);m2Revealed=true;renderFormula();});});
   window.scrollTo(0,0);
 }
 function m2Enter(kind){
   m2Mode=kind;m2Chapter=null;
   if(kind==="chapter"){renderM2Chapters();return;}
   if(kind==="all")m2Queue=[...M2];
-  else if(kind==="random")m2Queue=shuffled(M2);
+  else if(kind==="random"){m2Queue=shuffled(M2.filter(f=>f.category!=="基础工具"));}
   else if(kind==="pitfall")m2Queue=M2.filter(f=>f.pitfalls);
   else if(kind==="fav")m2Queue=M2.filter(f=>m2Fav[f.id]);
   else if(kind==="unknown")m2Queue=M2.filter(f=>m2State[f.id]==="unknown");
-  m2Idx=0;renderFormula();
+  m2Idx=0;m2Revealed=m2Mode!=="random";renderFormula();
 }
 function renderM2Chapters(){
   viewCtx="math2";$("bottomnav").style.display="none";
@@ -630,19 +638,20 @@ function renderFormula(){
     $("backM2").onclick=showMath2;return;}
   m2Idx=Math.max(0,Math.min(m2Idx,m2Queue.length-1));
   const f=m2Queue[m2Idx], st=m2State[f.id]||"";
-  const row=(label,val)=>'<div style="margin-top:12px"><div class="legend" style="font-weight:700;color:var(--navy)">'+label+'</div><div style="font-size:15px;line-height:1.65'+(val?'':'color:var(--muted)')+'">'+esc(val||"未补充（原PDF未单列，刷到时自己补一句）")+'</div></div>';
+  const row=(label,val)=>'<div style="margin-top:12px"><div class="legend" style="font-weight:700;color:var(--navy)">'+label+'</div><div style="font-size:15px;line-height:1.65'+(val?'':'color:var(--muted)')+'">'+esc(val||"—")+'</div></div>';
   $("view").innerHTML='<button class="menuitem" id="backM2menu"><span>‹ 数学二急救包</span><small>章节/随机/收藏</small></button>'+
    '<div class="progress"><div class="prow"><span class="ptitle">'+esc(f.category)+' · '+(m2Idx+1)+' / '+m2Queue.length+'</span><span>'+(st==="known"?"✓ 已记住":st==="unknown"?"还不会":"")+'</span></div>'+
    '<div class="bar"><i style="width:'+Math.round((m2Idx+1)/m2Queue.length*100)+'%"></i></div></div>'+
    '<article class="card"><span class="tag">'+esc(f.category)+' · 原PDF第 '+esc(f.sourcePage)+' 页</span>'+
    '<div class="stem" id="stem" tabindex="-1">'+esc(f.title)+'</div>'+
+   (m2Mode==="random"&&!m2Revealed?'<button id="m2Reveal" style="margin-top:14px;width:100%;padding:22px;border:1.5px dashed var(--line);border-radius:13px;background:#f3efe4;font-size:16px;font-weight:700;color:var(--navy)">显示公式</button>':
    '<div style="margin-top:14px;background:#f3efe4;border:1px solid var(--line);border-radius:13px;padding:16px;font-size:17px;line-height:1.8;word-break:break-word">'+esc(f.formula)+'</div>'+
    row("使用条件",f.conditions)+row("符号含义",f.symbols)+row("常见变形",f.commonVariants)+
-   '<div style="margin-top:12px"><div class="legend" style="font-weight:700;color:var(--red)">一句话提醒</div><div style="font-size:15px;line-height:1.65;color:var(--red)">'+esc(f.pitfalls||"未补充：先记公式本体，条件和变形在做题时对照。")+'</div></div>'+
-   '<div class="acts"><button id="m2Known" class="'+(st==="known"?"on":"")+'">记住了</button>'+
+   '<div style="margin-top:12px"><div class="legend" style="font-weight:700;color:var(--red)">一句话提醒</div><div style="font-size:15px;line-height:1.65;color:var(--red)">'+esc(f.pitfalls||"—")+'</div></div>')+'<div class="acts"><button id="m2Known" class="'+(st==="known"?"on":"")+'">记住了</button>'+
    '<button id="m2Unknown" class="'+(st==="unknown"?"on":"")+'">还不会</button>'+
    '<button id="m2Fav" class="'+(m2Fav[f.id]?"on":"")+'">'+(m2Fav[f.id]?"★ 已加入重点":"加入重点")+'</button></div></article>';
   $("backM2menu").onclick=showMath2;
+  const rv=$("m2Reveal");if(rv)rv.onclick=()=>{m2Revealed=true;renderFormula();};
   $("m2Known").onclick=()=>{m2State[f.id]="known";m2Save();if(m2Idx<m2Queue.length-1)m2Idx++;renderFormula();};
   $("m2Unknown").onclick=()=>{m2State[f.id]="unknown";m2Save();renderFormula();};
   $("m2Fav").onclick=()=>{m2Fav[f.id]?delete m2Fav[f.id]:m2Fav[f.id]=true;m2Save();renderFormula();};
