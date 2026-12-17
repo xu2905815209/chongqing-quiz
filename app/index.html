@@ -35,6 +35,8 @@ main{max-width:860px;margin:0 auto;padding:12px 12px 90px}
 .opt.right{color:var(--red);font-weight:700;background:var(--redbg)}
 body.hide-ans .stem .ans{color:transparent;background:var(--line);border-radius:4px}
 body.hide-ans .opt.right{color:inherit;font-weight:400;background:none}
+.expl{margin-top:9px;font-size:13.5px;line-height:1.65;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 11px}
+.expl b{color:var(--text)}
 .acts{display:flex;gap:8px;margin-top:10px}
 .acts button{flex:1;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:13.5px;cursor:pointer}
 .acts button.on-star{color:#b54708;border-color:#fdb022;background:#fffaeb;font-weight:700}
@@ -115,6 +117,7 @@ function cardHtml(q){
   const mark=store[q._id]||"";
   return '<div class="card'+(mark==="done"?' done':'')+'">'+(tag?'<span class="tag">'+esc(tag)+'</span>':"")+
     '<div class="stem">'+stemHtml(q)+'</div>'+(q.image?'<a href="/'+esc(q.image)+'" target="_blank"><img class="qimg" loading="lazy" src="/'+esc(q.image)+'" alt="题图"></a>':"")+opts+
+    (q.explanation?'<div class="expl"><b>解析：</b>'+esc(q.explanation)+'</div>':"")+
     '<div class="acts"><button data-mark="star" data-id="'+esc(q._id)+'" class="'+(mark==="star"?"on-star":"")+'">☆ 生题 · 还不熟</button>'+
     '<button data-mark="done" data-id="'+esc(q._id)+'" class="'+(mark==="done"?"on-done":"")+'">✓ 已掌握</button></div></div>';
 }
