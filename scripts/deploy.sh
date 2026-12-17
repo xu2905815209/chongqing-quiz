@@ -21,6 +21,7 @@ $SSH "$DEPLOY_HOST" 'mkdir -p /opt/quiz'
 $SCP app/server.py app/index.html app/sw.js app/manifest.webmanifest app/icon.svg "$DEPLOY_HOST:/opt/quiz/"
 $SCP "$DATA" "$DEPLOY_HOST:/opt/quiz/questions.json"
 [ -f data/highfreq-notes.md ] && $SCP data/highfreq-notes.md "$DEPLOY_HOST:/opt/quiz/highfreq-notes.md"
+[ -f data/math2-formulas.json ] && $SCP data/math2-formulas.json "$DEPLOY_HOST:/opt/quiz/math2-formulas.json"
 if [ -d data/images ] && [ -n "$(ls -A data/images 2>/dev/null)" ]; then
   $SSH "$DEPLOY_HOST" 'mkdir -p /opt/quiz/images'
   $SCP data/images/* "$DEPLOY_HOST:/opt/quiz/images/"
