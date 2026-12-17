@@ -203,7 +203,7 @@ view.innerHTML='<div class="progress"><div class="prow"><span class="ptitle">'+e
 (q.image?'<img class="qimg" id="qimg" src="'+esc(imgSrc(q.image))+'" alt="题图，点击放大">':"")+
 '<div class="opts" role="group" aria-label="选项">'+opts+'</div><button id="submitBtn">提交答案</button><div class="feedback" id="feedback" role="status"></div>'+
 '<div class="acts"><button id="wrongBtn">☆ '+(wrong[q.id]?"移出错题本":"加入错题本")+'</button><button id="masterBtn" class="'+(mastered[q.id]?"on":"")+'">'+(mastered[q.id]?"✓ 已掌握":"标记掌握")+'</button></div></article>';
-$("bottomnav").style.display="block";$("prevBtn").disabled=idx<=0;
+$("bottomnav").style.display="block";$("prevBtn").textContent="上一题";$("prevBtn").disabled=idx<=0;
 $("nextBtn").textContent=idx>=queue.length-1?"最后一题":"下一题";$("nextBtn").disabled=idx>=queue.length-1;
 const multi=String(q.answer||"").length>1;if(multi)$("submitBtn").style.display="block";
 document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(b.dataset.k,multi));
@@ -232,8 +232,8 @@ const fb=$("feedback");fb.className="feedback "+(ok?"ok":"bad");
 fb.innerHTML=(ok?"✓ 回答正确":"✗ 回答错误，已加入错题本")+" · 正确答案 <b>"+esc(ans)+"</b>"+(q.explanation?'<div class="expl">解析：'+esc(q.explanation)+"</div>":"");
 $("wrongBtn").textContent="☆ "+(wrong[q.id]?"移出错题本":"加入错题本");
 }
-$("prevBtn").onclick=()=>{if(viewCtx==="exam"){if(examIdx>0){examIdx--;focusStem=true;renderExam();}}else if(viewCtx==="review"){if(reviewIdx>0){reviewIdx--;focusStem=true;renderReview();}}else if(idx>0){idx--;focusStem=true;renderQuestion();}};
-$("nextBtn").onclick=()=>{if(viewCtx==="exam"){if(examIdx<exam.qids.length-1){examIdx++;focusStem=true;renderExam();}}else if(viewCtx==="review"){if(reviewIdx<reviewRec.qids.length-1){reviewIdx++;focusStem=true;renderReview();}}else if(idx<queue.length-1){idx++;focusStem=true;renderQuestion();}};
+$("prevBtn").onclick=()=>{if(viewCtx==="math2card"){if(m2Idx>0){m2Idx--;renderFormula();}}else if(viewCtx==="exam"){if(examIdx>0){examIdx--;focusStem=true;renderExam();}}else if(viewCtx==="review"){if(reviewIdx>0){reviewIdx--;focusStem=true;renderReview();}}else if(idx>0){idx--;focusStem=true;renderQuestion();}};
+$("nextBtn").onclick=()=>{if(viewCtx==="math2card"){if(m2Idx<m2Queue.length-1){m2Idx++;renderFormula();}}else if(viewCtx==="exam"){if(examIdx<exam.qids.length-1){examIdx++;focusStem=true;renderExam();}}else if(viewCtx==="review"){if(reviewIdx<reviewRec.qids.length-1){reviewIdx++;focusStem=true;renderReview();}}else if(idx<queue.length-1){idx++;focusStem=true;renderQuestion();}};
 $("lightbox").onclick=()=>$("lightbox").style.display="none";
 document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $("yearSel").onchange=e=>{yearFilter=e.target.value;if(mode==="chapter"&&!chapterId)renderChapterList();else{buildQueue();renderQuestion();}};
@@ -246,6 +246,7 @@ function startApp(){
   buildYears();
   const curExam=LS.get(EXAM_KEY,null);
   if(location.hash==="#/825/exam"&&curExam&&curExam.qids&&curExam.qids.every(id=>byId[id])){startExam();toast("已恢复未交卷的模拟");}
+  else if(location.hash==="#/math2")showMath2();
   else if(location.hash==="#/825")showPack();
   else if(location.hash==="#/825/scores")showScores();
   else if(location.hash==="#/825/practice")continuePractice();
@@ -320,9 +321,9 @@ function showHome(){setHash("#/");document.body.classList.remove("compact");
   const done=Object.keys(answers).length, exams=LS.get(SCORES_KEY,[]);
   $("view").innerHTML=
    '<button class="packcard" id="pack825"><b>重庆大学 825 专业课急救包</b><p>机械设计基础 · 2013–2025 真题 300 题<br>已答 '+done+' 题 · 错题 '+Object.keys(wrong).length+' 题 · 模拟成绩 '+exams.length+' 次</p><p class="go">进入 →</p></button>'+
-   '<button class="packcard disabled" id="packMath" aria-disabled="true"><b>数学二急救包</b><p>题库准备中，敬请期待</p><p>准备中</p></button>';
+   '<button class="packcard" id="packMath"><b>数学二急救包</b><p>公式速查 · 按章节复习 · 随机抽查<br>考前查漏补缺</p><p class="go">进入 →</p></button>';
   $("pack825").onclick=showPack;
-  $("packMath").onclick=()=>toast("数学二急救包准备中，题库好了会第一时间上线");
+  $("packMath").onclick=showMath2;
   window.scrollTo(0,0);
 }
 function showPack(){setHash("#/825");document.body.classList.remove("compact");
@@ -551,9 +552,107 @@ function examOverview(){
   $("ovSubmit").onclick=()=>{closeDrawer();confirmSubmit();};
 }
 $("overviewBtn").onclick=()=>{
-  if(viewCtx==="exam")examOverview();
+  if(viewCtx==="math2card")m2Overview();
+  else if(viewCtx==="exam")examOverview();
   else if(viewCtx==="review")showReviewOverview(reviewRec);
   else practiceOverview();};
+
+/* ===== 数学二公式复习包（与825隔离） ===== */
+let M2=[], m2Queue=[], m2Idx=0, m2Mode="all", m2Chapter=null;
+let m2State=LS.get("math2-state",{}); // id -> known|unknown
+let m2Fav=LS.get("math2-fav",{});
+function m2Save(){LS.set("math2-state",m2State);LS.set("math2-fav",m2Fav);}
+async function loadMath2(){
+  if(M2.length)return true;
+  try{const r=await fetch("/api/math2-formulas");if(r.ok){M2=await r.json();return true;}}catch(e){}
+  const b=await readOfflineBundle();
+  if(b&&Array.isArray(b.math2)&&b.math2.length){M2=b.math2;return true;}
+  return false;
+}
+function m2Categories(){const m=new Map();M2.forEach(f=>{if(!m.has(f.category))m.set(f.category,[]);m.get(f.category).push(f);});return[...m.entries()];}
+async function showMath2(){
+  setHash("#/math2");viewCtx="math2";showPracticeChrome(false);$("bottomnav").style.display="none";
+  document.body.classList.remove("compact");
+  setHeader("数二","数学二急救包","公式速查 · 考前查漏补缺");
+  if(!await loadMath2()){$("view").innerHTML='<div class="empty">公式包加载失败，联网登录后再试。</div>';return;}
+  const known=M2.filter(f=>m2State[f.id]==="known").length;
+  const unknown=M2.filter(f=>m2State[f.id]==="unknown").length;
+  const fav=Object.keys(m2Fav).length;
+  const items=[
+    ["all","公式速查","全部 "+M2.length+" 条 · 已记住 "+known],
+    ["chapter","按章节复习",m2Categories().length+" 个章节"],
+    ["random","随机抽查","打乱顺序抽查"],
+    ["pitfall","易错公式","带易错提醒的公式"],
+    ["fav","我的收藏",fav+" 条重点"],
+    ["unknown","最近未掌握",unknown+" 条还不会"]];
+  $("view").innerHTML='<button class="menuitem" id="backHome2"><span>‹ 考研急救包</span><small>切换科目包</small></button>'+
+   '<div class="card" style="margin-bottom:12px"><div class="stem" style="font-size:18px">数学二考前急救包</div><p class="legend">公式速查与查漏补缺 · 已记住 '+known+' / '+M2.length+' · 还不会 '+unknown+' · 重点收藏 '+fav+'</p>'+
+   '<div class="bar"><i style="width:'+(M2.length?Math.round(known/M2.length*100):0)+'%"></i></div></div>'+
+   '<div style="display:flex;gap:8px;margin-bottom:12px"><input id="m2Search" type="search" placeholder="搜索公式 / 名称 / 章节" aria-label="搜索公式" style="flex:1;padding:12px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;background:#fff;color:var(--ink)"></div>'+
+   items.map(([k,t,d])=>'<button class="menuitem" data-m2="'+k+'"><span>'+t+'</span><small>'+esc(d)+'</small></button>').join("");
+  $("backHome2").onclick=showHome;
+  document.querySelectorAll("[data-m2]").forEach(b=>b.onclick=()=>m2Enter(b.dataset.m2));
+  $("m2Search").addEventListener("input",e=>{
+    const kw=e.target.value.trim().toLowerCase();if(!kw)return;
+    m2Queue=M2.filter(f=>(f.title+f.formula+f.category).toLowerCase().includes(kw));
+    m2Mode="search";m2Idx=0;renderFormula();});
+  window.scrollTo(0,0);
+}
+function m2Enter(kind){
+  m2Mode=kind;m2Chapter=null;
+  if(kind==="chapter"){renderM2Chapters();return;}
+  if(kind==="all")m2Queue=[...M2];
+  else if(kind==="random")m2Queue=shuffled(M2);
+  else if(kind==="pitfall")m2Queue=M2.filter(f=>f.pitfalls);
+  else if(kind==="fav")m2Queue=M2.filter(f=>m2Fav[f.id]);
+  else if(kind==="unknown")m2Queue=M2.filter(f=>m2State[f.id]==="unknown");
+  m2Idx=0;renderFormula();
+}
+function renderM2Chapters(){
+  viewCtx="math2";$("bottomnav").style.display="none";
+  $("view").innerHTML='<button class="menuitem" id="backM2"><span>‹ 数学二急救包</span></button>'+
+   m2Categories().map(([cat,list])=>{
+     const known=list.filter(f=>m2State[f.id]==="known").length;
+     return '<button class="chapter" data-cat="'+esc(cat)+'"><span><b>'+esc(cat)+'</b><br><small>已记住 '+known+' / '+list.length+'</small></span><span class="cnt">'+list.length+' 条</span></button>';}).join("");
+  $("backM2").onclick=showMath2;
+  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{
+    m2Chapter=b.dataset.cat;m2Mode="chapter";
+    m2Queue=M2.filter(f=>f.category===m2Chapter);m2Idx=0;renderFormula();});
+  window.scrollTo(0,0);
+}
+function renderFormula(){
+  viewCtx="math2card";
+  if(!m2Queue.length){$("bottomnav").style.display="none";
+    $("view").innerHTML='<button class="menuitem" id="backM2"><span>‹ 数学二急救包</span></button><div class="empty">这里还没有公式。<br>刷卡时点「还不会」或「加入重点」，就会收进来。</div>';
+    $("backM2").onclick=showMath2;return;}
+  m2Idx=Math.max(0,Math.min(m2Idx,m2Queue.length-1));
+  const f=m2Queue[m2Idx], st=m2State[f.id]||"";
+  const row=(label,val)=>val?'<div style="margin-top:12px"><div class="legend" style="font-weight:700;color:var(--navy)">'+label+'</div><div style="font-size:15px;line-height:1.65">'+esc(val)+'</div></div>':"";
+  $("view").innerHTML=
+   '<div class="progress"><div class="prow"><span class="ptitle">'+esc(f.category)+' · '+(m2Idx+1)+' / '+m2Queue.length+'</span><span>'+(st==="known"?"✓ 已记住":st==="unknown"?"还不会":"")+'</span></div>'+
+   '<div class="bar"><i style="width:'+Math.round((m2Idx+1)/m2Queue.length*100)+'%"></i></div></div>'+
+   '<article class="card"><span class="tag">'+esc(f.category)+' · 原PDF第 '+esc(f.sourcePage)+' 页</span>'+
+   '<div class="stem" id="stem" tabindex="-1">'+esc(f.title)+'</div>'+
+   '<div style="margin-top:14px;background:#f3efe4;border:1px solid var(--line);border-radius:13px;padding:16px;font-size:17px;line-height:1.8;word-break:break-word">'+esc(f.formula)+'</div>'+
+   row("使用条件",f.conditions)+row("符号含义",f.symbols)+row("常见变形",f.commonVariants)+
+   (f.pitfalls?'<div style="margin-top:12px;color:var(--red);font-size:14.5px;line-height:1.65">⚠ '+esc(f.pitfalls)+'</div>':"")+
+   '<div class="acts"><button id="m2Known" class="'+(st==="known"?"on":"")+'">记住了</button>'+
+   '<button id="m2Unknown" class="'+(st==="unknown"?"on":"")+'">还不会</button>'+
+   '<button id="m2Fav" class="'+(m2Fav[f.id]?"on":"")+'">'+(m2Fav[f.id]?"★ 已加入重点":"加入重点")+'</button></div></article>';
+  $("m2Known").onclick=()=>{m2State[f.id]="known";m2Save();if(m2Idx<m2Queue.length-1)m2Idx++;renderFormula();};
+  $("m2Unknown").onclick=()=>{m2State[f.id]="unknown";m2Save();renderFormula();};
+  $("m2Fav").onclick=()=>{m2Fav[f.id]?delete m2Fav[f.id]:m2Fav[f.id]=true;m2Save();renderFormula();};
+  $("bottomnav").style.display="block";
+  $("prevBtn").disabled=m2Idx<=0;$("nextBtn").disabled=m2Idx>=m2Queue.length-1;
+  $("nextBtn").textContent=m2Idx>=m2Queue.length-1?"最后一条":"下一条";
+  $("prevBtn").textContent="上一条";
+  window.scrollTo(0,0);
+}
+function m2Overview(){
+  openDrawer('<h3>公式目录 · 共 '+m2Queue.length+' 条</h3><div class="grid">'+
+   m2Queue.map((f,i)=>'<button data-m2jump="'+i+'" class="'+(i===m2Idx?"cur ":"")+(m2State[f.id]==="known"?"done":m2State[f.id]==="unknown"?"bad":"")+'" aria-label="'+esc(f.title)+'">'+(i+1)+(m2Fav[f.id]?'<span class="dot">★</span>':"")+'</button>').join("")+'</div>');
+  document.querySelectorAll("[data-m2jump]").forEach(b=>b.onclick=()=>{m2Idx=+b.dataset.m2jump;closeDrawer();renderFormula();});
+}
 
 load();
 </script></body></html>

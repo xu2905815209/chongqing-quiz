@@ -78,10 +78,18 @@ def offline_bundle():
                             "webp": "image/webp", "gif": "image/gif", "svg": "image/svg+xml"}.get(ext, "application/octet-stream")
                     with open(fp, "rb") as f:
                         images[rel] = "data:%s;base64,%s" % (mime, base64.b64encode(f.read()).decode())
-    payload = json.dumps({"questions": qs, "images": images}, ensure_ascii=False, sort_keys=True)
+    math2 = []
+    mfp = os.path.join(BASE, "math2-formulas.json")
+    if os.path.isfile(mfp):
+        try:
+            with open(mfp, encoding="utf-8") as f:
+                math2 = json.load(f)
+        except Exception:
+            math2 = []
+    payload = json.dumps({"questions": qs, "images": images, "math2": math2}, ensure_ascii=False, sort_keys=True)
     version = hashlib.sha256(payload.encode()).hexdigest()
     return {"version": version, "count": len(qs), "image_count": len(images),
-            "questions": qs, "images": images}
+            "questions": qs, "images": images, "math2": math2}
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
@@ -115,6 +123,16 @@ class H(BaseHTTPRequestHandler):
                     self.send_body(200, f.read(), ctype)
             else:
                 self.send_body(404, '{"error":"not found"}')
+        elif p == "/api/math2-formulas":
+            if not self.authed():
+                self.send_body(401, '{"error":"unauthorized"}')
+            else:
+                fp = os.path.join(BASE, "math2-formulas.json")
+                if os.path.isfile(fp):
+                    with open(fp, encoding="utf-8") as f:
+                        self.send_body(200, f.read())
+                else:
+                    self.send_body(404, '{"error":"not found"}')
         elif p == "/api/highfreq":
             if not self.authed():
                 self.send_body(401, '{"error":"unauthorized"}')
