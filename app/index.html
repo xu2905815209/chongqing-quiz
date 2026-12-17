@@ -237,7 +237,11 @@ $("yearSel").innerHTML='<option value="全部">全部年份</option>'+Object.key
 function startApp(){
   byId={};ALL.forEach(q=>byId[q.id]=q);
   $("login").style.display="none";$("hd").style.display="block";$("main").style.display="block";
-  buildYears();showHome();refreshOfflinePanel();
+  buildYears();
+  const curExam=LS.get(EXAM_KEY,null);
+  if(curExam&&curExam.qids&&curExam.qids.every(id=>byId[id])){startExam();toast("已恢复未交卷的模拟");}
+  else showHome();
+  refreshOfflinePanel();
 }
 const OFFLINE_CACHE="quiz-offline-v1",OFFLINE_URL="/offline/bundle.json";
 async function readOfflineBundle(){try{const c=await caches.open(OFFLINE_CACHE);const r=await c.match(OFFLINE_URL);
