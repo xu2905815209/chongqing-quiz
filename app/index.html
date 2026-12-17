@@ -89,6 +89,26 @@ main{max-width:640px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-i
 .offpanel b{color:var(--navy)}
 .offpanel.row{display:flex;gap:8px;margin-top:10px}
 .offpanel button{flex:1;padding:10px;border:1px solid var(--line);background:var(--paper);border-radius:10px;color:var(--navy);font-size:13.5px;font-weight:600}
+
+.packcard{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:22px 20px;margin-bottom:14px;color:var(--ink)}
+.packcard b{font-size:20px;color:var(--navy);font-family:"Songti SC","STSong",serif}
+.packcard p{margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.6}
+.packcard .go{color:var(--red);font-weight:700}
+.packcard.disabled{opacity:.55}
+.menuitem{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:17px 18px;margin-bottom:10px;border:1px solid var(--line);background:var(--card);border-radius:15px;font-size:16.5px;color:var(--navy);font-weight:600}
+.menuitem small{color:var(--muted);font-weight:400;font-size:12.5px}
+.drawer{position:fixed;inset:0;background:rgba(10,18,28,.45);display:none;z-index:40}
+.drawer .sheet{position:absolute;left:0;right:0;bottom:0;max-height:82vh;overflow:auto;background:var(--paper);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.drawer h3{margin:0 0 6px;color:var(--navy);font-size:17px}
+.grid{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.grid button{width:44px;height:44px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);font-size:14px;color:var(--navy);position:relative}
+.grid button.done{background:#e6f3ea;border-color:#9fd0ae}
+.grid button.bad{background:var(--redbg);border-color:#eda294}
+.grid button.cur{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset;font-weight:800}
+.grid button .dot{position:absolute;top:3px;right:5px;color:var(--red);font-size:10px}
+.legend{font-size:12.5px;color:var(--muted);line-height:1.7}
+.scorecard{display:block;width:100%;text-align:left;padding:16px 18px;margin-bottom:10px;border:1px solid var(--line);background:var(--card);border-radius:15px;color:var(--ink)}
+.scorecard b{color:var(--navy);font-size:17px}
 </style></head><body>
 <div id="login"><div class="box">
 <span class="badge">考前急救包</span>
@@ -98,7 +118,7 @@ main{max-width:640px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-i
 <button id="useOffline" class="ghost">使用已保存的离线包</button>
 <div id="err"></div></div></div>
 <header id="hd" style="display:none"><div class="hrow">
-<div style="display:flex;align-items:center;gap:12px"><span class="badge825">825</span><h1>重庆大学真题速刷<small id="subtitle">机械设计基础 · 考前高效练</small></h1></div>
+<div style="display:flex;align-items:center;gap:12px"><span class="badge825" id="badge">考研</span><h1><span id="packTitle">考研急救包</span><small id="subtitle">机械设计基础 · 考前高效练</small></h1></div>
 <button id="offlineBtn">保存到本机</button>
 </div></header>
 <main id="main" style="display:none">
@@ -119,8 +139,10 @@ main{max-width:640px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-i
 </main>
 <div class="bottomnav" id="bottomnav" style="display:none"><div class="in">
 <button id="prevBtn">上一题</button>
+<button id="overviewBtn" style="flex:.7">总览</button>
 <button id="nextBtn" class="primary">下一题</button>
 </div></div>
+<div class="drawer" id="drawer" role="dialog" aria-label="题目总览"><div class="sheet" id="drawerSheet"></div></div>
 <div id="lightbox" role="dialog" aria-label="题图大图"><img id="lightImg" alt="题图大图"></div>
 <div id="toast" role="status"></div>
 <script>
@@ -148,7 +170,7 @@ if(chapterSub==="random")l=shuffled(l);if(chapterSub==="wrong")l=l.filter(q=>wro
 else queue=[];
 idx=0;if(keepId){const i=queue.findIndex(q=>q.id===keepId);if(i>=0)idx=i;}
 }
-function setMode(m){mode=m;chapterId=null;chapterSub="sequence";
+function setMode(m){viewCtx="practice";showPracticeChrome(true);mode=m;chapterId=null;chapterSub="sequence";
 document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
 if(m==="chapter"){renderChapterList();return;}buildQueue();renderQuestion();}
 function renderCounts(){$("cntSeq").textContent=ALL.length+" 题";$("cntWrong").textContent=Object.keys(wrong).length+" 题";}
@@ -204,8 +226,8 @@ const fb=$("feedback");fb.className="feedback "+(ok?"ok":"bad");
 fb.innerHTML=(ok?"✓ 回答正确":"✗ 回答错误，已加入错题本")+" · 正确答案 <b>"+esc(ans)+"</b>"+(q.explanation?'<div class="expl">解析：'+esc(q.explanation)+"</div>":"");
 $("wrongBtn").textContent="☆ "+(wrong[q.id]?"移出错题本":"加入错题本");
 }
-$("prevBtn").onclick=()=>{if(idx>0){idx--;focusStem=true;renderQuestion();}};
-$("nextBtn").onclick=()=>{if(idx<queue.length-1){idx++;focusStem=true;renderQuestion();}};
+$("prevBtn").onclick=()=>{if(viewCtx==="exam"){if(examIdx>0){examIdx--;focusStem=true;renderExam();}}else if(viewCtx==="review"){if(reviewIdx>0){reviewIdx--;focusStem=true;renderReview();}}else if(idx>0){idx--;focusStem=true;renderQuestion();}};
+$("nextBtn").onclick=()=>{if(viewCtx==="exam"){if(examIdx<exam.qids.length-1){examIdx++;focusStem=true;renderExam();}}else if(viewCtx==="review"){if(reviewIdx<reviewRec.qids.length-1){reviewIdx++;focusStem=true;renderReview();}}else if(idx<queue.length-1){idx++;focusStem=true;renderQuestion();}};
 $("lightbox").onclick=()=>$("lightbox").style.display="none";
 document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $("yearSel").onchange=e=>{yearFilter=e.target.value;if(mode==="chapter"&&!chapterId)renderChapterList();else{buildQueue();renderQuestion();}};
@@ -213,16 +235,9 @@ $("search").addEventListener("input",e=>{keyword=e.target.value.trim().toLowerCa
 function buildYears(){const c={};ALL.forEach(q=>c[q.year]=(c[q.year]||0)+1);
 $("yearSel").innerHTML='<option value="全部">全部年份</option>'+Object.keys(c).sort().map(y=>'<option value="'+y+'">'+y+' 年（'+c[y]+'）</option>').join("");}
 function startApp(){
-byId={};ALL.forEach(q=>byId[q.id]=q);
-$("login").style.display="none";$("hd").style.display="block";$("main").style.display="block";
-$("subtitle").textContent="机械设计基础 · 考前高效练"+(usingOffline?" · 离线包":"");
-buildYears();
-if(savedPos&&byId[savedPos.id]&&savedPos.mode){mode=savedPos.mode;chapterId=savedPos.chapterId||null;
-document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===mode));
-if(mode==="chapter"&&!chapterId)renderChapterList();
-else{buildQueue(savedPos.id);renderQuestion();if(idx>0)toast("已回到上次刷到的题");}}
-else setMode("sequence");
-refreshOfflinePanel();
+  byId={};ALL.forEach(q=>byId[q.id]=q);
+  $("login").style.display="none";$("hd").style.display="block";$("main").style.display="block";
+  buildYears();showHome();refreshOfflinePanel();
 }
 const OFFLINE_CACHE="quiz-offline-v1",OFFLINE_URL="/offline/bundle.json";
 async function readOfflineBundle(){try{const c=await caches.open(OFFLINE_CACHE);const r=await c.match(OFFLINE_URL);
@@ -276,5 +291,234 @@ if(r.ok){$("err").textContent="";load();}else $("err").textContent="密码不对
 $("go").onclick=login;
 $("pw").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+/* ===== 考研急救包双入口 / 模拟 / 成绩 / 总览 ===== */
+let viewCtx="home", exam=null, examIdx=0, reviewRec=null, reviewIdx=0, examTimer=null;
+const EXAM_KEY="quiz825-current-exam", SCORES_KEY="quiz825-exams";
+function showPracticeChrome(on){
+  $("modes").style.display=on?"grid":"none";
+  document.querySelector(".toolrow").style.display=on?"flex":"none";
+  if(!on){$("filters").classList.remove("open");$("hfpanel").style.display="none";$("offpanel").style.display="none";}
+}
+function setHeader(badge,title,sub){$("badge").textContent=badge;$("packTitle").textContent=title;$("subtitle").textContent=sub;}
+function showHome(){
+  viewCtx="home";showPracticeChrome(false);$("bottomnav").style.display="none";
+  setHeader("考研","考研急救包","考前高效练 · 选一个包开始");
+  const done=Object.keys(answers).length, exams=LS.get(SCORES_KEY,[]);
+  $("view").innerHTML=
+   '<button class="packcard" id="pack825"><b>重庆大学 825 专业课急救包</b><p>机械设计基础 · 2013–2025 真题 300 题<br>已答 '+done+' 题 · 错题 '+Object.keys(wrong).length+' 题 · 模拟成绩 '+exams.length+' 次</p><p class="go">进入 →</p></button>'+
+   '<button class="packcard disabled" id="packMath" aria-disabled="true"><b>数学二急救包</b><p>题库准备中，敬请期待</p><p>准备中</p></button>';
+  $("pack825").onclick=showPack;
+  $("packMath").onclick=()=>toast("数学二急救包准备中，题库好了会第一时间上线");
+  window.scrollTo(0,0);
+}
+function showPack(){
+  viewCtx="pack";showPracticeChrome(false);$("bottomnav").style.display="none";
+  setHeader("825","重庆大学真题速刷","机械设计基础 · 考前高效练");
+  const exams=LS.get(SCORES_KEY,[]), cur=LS.get(EXAM_KEY,null);
+  const items=[
+    ["continue","继续刷题",savedPos&&byId[savedPos.id]?"回到上次的位置":"从第一题开始"],
+    ["sequence","顺序刷","300 题按年份顺序"],
+    ["chapter","按章节","18 章分类练习"],
+    ["random","随机刷","打乱顺序"],
+    ["wrong","错题重刷",Object.keys(wrong).length+" 题待复习"],
+    ["exam","825 选择题模拟",cur?"有未交卷的模拟，点此继续":"25 题 · 按真题分布组卷"],
+    ["scores","成绩",exams.length?exams.length+" 次模拟记录":"暂无模拟成绩"]];
+  $("view").innerHTML='<button class="menuitem" id="backHome"><span>‹ 考研急救包</span><small>切换科目包</small></button>'+
+    items.map(([k,t,d])=>'<button class="menuitem" data-menu="'+k+'"><span>'+t+'</span><small>'+esc(d)+'</small></button>').join("");
+  $("backHome").onclick=showHome;
+  document.querySelectorAll("[data-menu]").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.menu;
+    if(k==="exam")startExam();
+    else if(k==="scores")showScores();
+    else if(k==="continue")continuePractice();
+    else setMode(k);
+  });
+  window.scrollTo(0,0);
+}
+function continuePractice(){
+  viewCtx="practice";showPracticeChrome(true);
+  if(savedPos&&byId[savedPos.id]&&savedPos.mode){
+    mode=savedPos.mode;chapterId=savedPos.chapterId||null;chapterSub=savedPos.chapterSub||"sequence";
+    document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===mode));
+    if(mode==="chapter"&&!chapterId){renderChapterList();return;}
+    if(Array.isArray(savedPos.queueIds)&&savedPos.queueIds.length&&savedPos.queueIds.every(id=>byId[id])){
+      queue=savedPos.queueIds.map(id=>byId[id]);idx=Math.min(savedPos.idx||0,queue.length-1);renderQuestion();return;}
+    buildQueue(savedPos.id);renderQuestion();
+  }else setMode("sequence");
+}
+/* ---- 组卷 blueprint: 以最近两套 25 题原卷(2024/2025,共50题)章节分布为基准 ---- */
+const BLUEPRINT_VERSION="cqu825-blueprint-v1";
+function buildBlueprint(){
+  const recent=ALL.filter(q=>q.year>=2024);
+  const counts={};recent.forEach(q=>counts[q.chapter_id]=(counts[q.chapter_id]||0)+1);
+  const total=recent.length||1;
+  const raw=Object.entries(counts).map(([cid,c])=>({cid,exact:c/total*25}));
+  raw.forEach(r=>r.quota=Math.floor(r.exact));
+  let left=25-raw.reduce((a,r)=>a+r.quota,0);
+  raw.sort((a,b)=>(b.exact-b.quota)-(a.exact-a.quota));
+  for(let i=0;i<raw.length&&left>0;i++,left--)raw[i].quota++;
+  const quotas={};raw.forEach(r=>{if(r.quota>0)quotas[r.cid]=r.quota;});
+  return {version:BLUEPRINT_VERSION,basis:"2024+2025原卷章节分布(50题)缩放至25题,最大余数法",quotas};
+}
+function composeExam(){
+  const bp=buildBlueprint(), picked=[], yearCount={};let imgCount=0;
+  const tryPick=(q,strict)=>{
+    if(picked.includes(q))return false;
+    if(strict&&(yearCount[q.year]||0)>=4)return false;
+    if(strict&&q.image&&imgCount>=1)return false;
+    picked.push(q);yearCount[q.year]=(yearCount[q.year]||0)+1;if(q.image)imgCount++;return true;};
+  Object.entries(bp.quotas).forEach(([cid,quota])=>{
+    const pool=shuffled(ALL.filter(q=>q.chapter_id===cid));let got=0;
+    for(const q of pool){if(got>=quota)break;if(tryPick(q,true))got++;}
+    for(const q of pool){if(got>=quota)break;if(tryPick(q,false))got++;}
+  });
+  // 配额不足时从全库补齐(降级规则)
+  for(const q of shuffled(ALL)){if(picked.length>=25)break;tryPick(q,true);}
+  for(const q of shuffled(ALL)){if(picked.length>=25)break;tryPick(q,false);}
+  return {blueprint:bp,questions:shuffled(picked.slice(0,25))};
+}
+function startExam(){
+  const cur=LS.get(EXAM_KEY,null);
+  if(cur&&cur.qids&&cur.qids.every(id=>byId[id])){exam=cur;}
+  else{
+    const {blueprint,questions}=composeExam();
+    exam={id:"exam-"+Date.now(),blueprintVersion:blueprint.version,quotas:blueprint.quotas,
+      qids:questions.map(q=>q.id),answers:{},uncertain:{},startedAt:Date.now(),submittedAt:null};
+    LS.set(EXAM_KEY,exam);
+  }
+  viewCtx="exam";showPracticeChrome(false);examIdx=exam.idx||0;renderExam();
+}
+function saveExam(){exam.idx=examIdx;LS.set(EXAM_KEY,exam);}
+function fmtTime(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+"分"+String(s%60).padStart(2,"0")+"秒";}
+function renderExam(){
+  const q=byId[exam.qids[examIdx]];if(!q)return;
+  setHeader("825","825 选择题模拟","25 题 · 交卷后看成绩");
+  const sel=exam.answers[q.id]||"";
+  const opts=Object.entries(q.options||{}).sort().map(([k,v])=>
+    '<button class="opt'+(sel===k?" sel":"")+'" data-k="'+esc(k)+'" aria-pressed="'+(sel===k)+'"><span class="k" aria-hidden="true">'+esc(k)+'</span><span>'+esc(k)+'、'+esc(v)+'</span></button>').join("");
+  $("view").innerHTML=
+   '<div class="progress"><div class="prow"><span class="ptitle">模拟 · '+(examIdx+1)+' / 25</span><span id="examClock">已用时 '+fmtTime(Date.now()-exam.startedAt)+'</span></div>'+
+   '<div class="bar"><i style="width:'+Math.round((examIdx+1)/25*100)+'%"></i></div></div>'+
+   '<article class="card"><span class="tag">'+esc(q.chapter||"")+' · 单选</span><div class="stem" id="stem" tabindex="-1">'+esc(stemBlank(q.stem))+'</div>'+
+   (q.image?'<img class="qimg" id="qimg" src="'+esc(imgSrc(q.image))+'" alt="题图，点击放大">':"")+
+   '<div class="opts" role="group" aria-label="选项">'+opts+'</div>'+
+   '<div class="acts"><button id="uncertainBtn" class="'+(exam.uncertain[q.id]?"on":"")+'">'+(exam.uncertain[q.id]?"● 已标记不确定":"○ 标记不确定")+'</button>'+
+   '<button id="submitExamBtn" style="color:var(--red);font-weight:700">交卷</button></div></article>';
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    exam.answers[q.id]=b.dataset.k;saveExam();renderExam();});
+  $("uncertainBtn").onclick=()=>{exam.uncertain[q.id]?delete exam.uncertain[q.id]:exam.uncertain[q.id]=true;saveExam();renderExam();};
+  $("submitExamBtn").onclick=confirmSubmit;
+  const qi=$("qimg");if(qi)qi.onclick=()=>{$("lightImg").src=qi.src;$("lightbox").style.display="flex";};
+  $("bottomnav").style.display="block";
+  $("prevBtn").disabled=examIdx<=0;$("nextBtn").disabled=examIdx>=24;
+  $("nextBtn").textContent=examIdx>=24?"最后一题":"下一题";
+  clearInterval(examTimer);
+  examTimer=setInterval(()=>{const c=$("examClock");if(c)c.textContent="已用时 "+fmtTime(Date.now()-exam.startedAt);else clearInterval(examTimer);},1000);
+  window.scrollTo(0,0);
+  if(focusStem){focusStem=false;const st=$("stem");if(st)st.focus({preventScroll:true});}
+  saveExam();
+}
+function confirmSubmit(){
+  const un=exam.qids.filter(id=>!exam.answers[id]).length;
+  const unc=Object.keys(exam.uncertain).length;
+  openDrawer('<h3>确认交卷？</h3><p class="legend">已答 '+(25-un)+' 题 · 未答 '+un+' 题（按错题计）· 标记不确定 '+unc+' 题<br>用时 '+fmtTime(Date.now()-exam.startedAt)+'</p>'+
+   '<div class="acts"><button id="cancelSubmit">再检查一下</button><button id="doSubmit" style="color:var(--red);font-weight:800">确认交卷</button></div>');
+  $("cancelSubmit").onclick=closeDrawer;
+  $("doSubmit").onclick=()=>{closeDrawer();submitExam();};
+}
+function submitExam(){
+  clearInterval(examTimer);
+  exam.submittedAt=Date.now();
+  let correct=0,wrongN=0,unanswered=0;
+  exam.qids.forEach(id=>{const q=byId[id],a=exam.answers[id];
+    if(!a){unanswered++;wrong[id]=true;}
+    else if(a===String(q.answer).toUpperCase())correct++;
+    else{wrongN++;wrong[id]=true;}
+    answers[id]={sel:a||"",ok:a===String(q.answer).toUpperCase()};});
+  saveState();
+  const rec={id:exam.id,blueprintVersion:exam.blueprintVersion,quotas:exam.quotas,qids:exam.qids,
+    answers:exam.answers,uncertain:exam.uncertain,startedAt:exam.startedAt,submittedAt:exam.submittedAt,
+    correct,wrong:wrongN,unanswered,uncertainCount:Object.keys(exam.uncertain).length,
+    score:correct,accuracy:Math.round(correct/25*100),durationMs:exam.submittedAt-exam.startedAt};
+  const scores=LS.get(SCORES_KEY,[]);scores.unshift(rec);LS.set(SCORES_KEY,scores);
+  localStorage.removeItem(EXAM_KEY);exam=null;
+  showReviewOverview(rec);
+}
+function showScores(){
+  viewCtx="scores";showPracticeChrome(false);$("bottomnav").style.display="none";
+  setHeader("825","模拟成绩","825 选择题模拟 · 历史记录");
+  const scores=LS.get(SCORES_KEY,[]);
+  $("view").innerHTML='<button class="menuitem" id="backPack"><span>‹ 返回 825 急救包</span></button>'+
+   (scores.length?scores.map(r=>'<button class="scorecard" data-score="'+esc(r.id)+'"><b>'+r.correct+' / 25 · 正确率 '+r.accuracy+'%</b><br><small style="color:var(--muted)">'+new Date(r.submittedAt).toLocaleString("zh-CN")+' · 用时 '+fmtTime(r.durationMs)+' · 对 '+r.correct+' 错 '+r.wrong+' 未答 '+r.unanswered+' 不确定 '+r.uncertainCount+'</small></button>').join("")
+   :'<div class="empty">还没有模拟成绩。<br>做一套 25 题模拟，这里就能回看。</div>');
+  $("backPack").onclick=showPack;
+  document.querySelectorAll("[data-score]").forEach(b=>b.onclick=()=>{
+    const r=LS.get(SCORES_KEY,[]).find(x=>x.id===b.dataset.score);if(r)showReviewOverview(r);});
+  window.scrollTo(0,0);
+}
+function reviewStatus(rec,id){const q=byId[id],a=rec.answers[id];
+  if(!a)return"unanswered";return a===String(q.answer).toUpperCase()?"correct":"wrong";}
+function showReviewOverview(rec){
+  viewCtx="reviewOverview";reviewRec=rec;showPracticeChrome(false);$("bottomnav").style.display="none";
+  setHeader("825","模拟复核","点题号逐题复核");
+  $("view").innerHTML='<button class="menuitem" id="backScores"><span>‹ 成绩列表</span></button>'+
+   '<div class="card"><div class="stem" style="font-size:22px">'+rec.correct+' / 25 · 正确率 '+rec.accuracy+'%</div>'+
+   '<p class="legend">用时 '+fmtTime(rec.durationMs)+' · 正确 '+rec.correct+' · 错误 '+rec.wrong+' · 未答 '+rec.unanswered+' · 不确定 '+rec.uncertainCount+'<br>'+new Date(rec.submittedAt).toLocaleString("zh-CN")+'</p>'+
+   '<div class="grid">'+rec.qids.map((id,i)=>{const st=reviewStatus(rec,id);
+     return '<button data-rq="'+i+'" class="'+(st==="correct"?"done":st==="wrong"?"bad":"")+'" aria-label="第 '+(i+1)+' 题 '+(st==="correct"?"正确":st==="wrong"?"错误":"未答")+'">'+(i+1)+(rec.uncertain[id]?'<span class="dot">●</span>':"")+'</button>';}).join("")+'</div>'+
+   '<p class="legend">绿=正确 红=错误 白=未答 ●=标记不确定</p></div>';
+  $("backScores").onclick=showScores;
+  document.querySelectorAll("[data-rq]").forEach(b=>b.onclick=()=>{reviewIdx=+b.dataset.rq;renderReview();});
+  window.scrollTo(0,0);
+}
+function renderReview(){
+  viewCtx="review";const rec=reviewRec,id=rec.qids[reviewIdx],q=byId[id];
+  const mine=rec.answers[id]||"",ans=String(q.answer||"").toUpperCase(),st=reviewStatus(rec,id);
+  const opts=Object.entries(q.options||{}).sort().map(([k,v])=>
+    '<button class="opt'+(k===ans?" right":k===mine?" wrong":"")+'" disabled aria-pressed="'+(k===mine)+'"><span class="k" aria-hidden="true">'+esc(k)+'</span><span>'+esc(k)+'、'+esc(v)+
+    (k===ans?'<span class="sr">（正确答案）</span>':k===mine?'<span class="sr">（你的选择，错误）</span>':"")+'</span></button>').join("");
+  $("view").innerHTML='<div class="progress"><div class="prow"><span class="ptitle">复核 · '+(reviewIdx+1)+' / 25</span><span>'+(st==="correct"?"✓ 回答正确":st==="wrong"?"✗ 回答错误":"未答")+'</span></div></div>'+
+   '<article class="card"><span class="tag">'+esc(q.year)+' 年 · 第 '+esc(q.number)+' 题 · '+esc(q.chapter||"")+'</span><div class="stem" id="stem" tabindex="-1">'+esc(stemBlank(q.stem))+'</div>'+
+   (q.image?'<img class="qimg" id="qimg" src="'+esc(imgSrc(q.image))+'" alt="题图，点击放大">':"")+
+   '<div class="opts">'+opts+'</div>'+
+   '<div class="feedback '+(st==="correct"?"ok":"bad")+'" style="display:block">你的选择 <b>'+(mine||"未答")+'</b> · 正确答案 <b>'+esc(ans)+'</b>'+
+   (q.explanation?'<div class="expl">解析：'+esc(q.explanation)+'</div>':"")+
+   '<div class="expl">来源：'+esc(q.source||"")+'</div></div>'+
+   '<div class="acts"><button id="rWrongBtn">☆ '+(wrong[id]?"移出错题本":"加入错题本")+'</button>'+
+   '<button id="rMasterBtn" class="'+(mastered[id]?"on":"")+'">'+(mastered[id]?"✓ 已掌握":"标记掌握")+'</button></div></article>';
+  $("rWrongBtn").onclick=()=>{wrong[id]?delete wrong[id]:wrong[id]=true;saveState();renderReview();};
+  $("rMasterBtn").onclick=()=>{mastered[id]?delete mastered[id]:mastered[id]=true;if(mastered[id])delete wrong[id];saveState();renderReview();};
+  const qi=$("qimg");if(qi)qi.onclick=()=>{$("lightImg").src=qi.src;$("lightbox").style.display="flex";};
+  $("bottomnav").style.display="block";
+  $("prevBtn").disabled=reviewIdx<=0;$("nextBtn").disabled=reviewIdx>=24;
+  $("nextBtn").textContent=reviewIdx>=24?"最后一题":"下一题";
+  window.scrollTo(0,0);
+  if(focusStem){focusStem=false;const st2=$("stem");if(st2)st2.focus({preventScroll:true});}
+}
+/* ---- 总览抽屉 ---- */
+function openDrawer(html){$("drawerSheet").innerHTML=html;$("drawer").style.display="block";}
+function closeDrawer(){$("drawer").style.display="none";}
+$("drawer").addEventListener("click",e=>{if(e.target.id==="drawer")closeDrawer();});
+function practiceOverview(){
+  const groups={};queue.forEach((q,i)=>{(groups[q.year]=groups[q.year]||[]).push([q,i]);});
+  openDrawer('<h3>题目总览 · 共 '+queue.length+' 题</h3><p class="legend">绿=已答对 红=错题 白=未答 · 粗框=当前题</p>'+
+   Object.keys(groups).sort().map(y=>'<div class="legend" style="font-weight:700;color:var(--navy)">'+y+' 年</div><div class="grid">'+
+    groups[y].map(([q,i])=>{const a=answers[q.id];
+      const cls=(i===idx?"cur ":"")+(wrong[q.id]?"bad":a?"done":"");
+      return '<button data-jump="'+i+'" class="'+cls+'" aria-label="'+y+'年第 '+q.number+' 题'+(wrong[q.id]?"，错题":a?"，已答":"，未答")+'">'+q.number+'</button>';}).join("")+'</div>').join(""));
+  document.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{idx=+b.dataset.jump;closeDrawer();focusStem=true;renderQuestion();});
+}
+function examOverview(){
+  openDrawer('<h3>模拟总览 · 已答 '+Object.keys(exam.answers).length+' / 25</h3><p class="legend">绿=已答 白=未答 ●=不确定 · 粗框=当前题</p><div class="grid">'+
+   exam.qids.map((id,i)=>'<button data-ejump="'+i+'" class="'+(i===examIdx?"cur ":"")+(exam.answers[id]?"done":"")+'" aria-label="第 '+(i+1)+' 题'+(exam.answers[id]?"，已答":"，未答")+(exam.uncertain[id]?"，不确定":"")+'">'+(i+1)+(exam.uncertain[id]?'<span class="dot">●</span>':"")+'</button>').join("")+
+   '</div><div class="acts"><button id="ovSubmit" style="color:var(--red);font-weight:800">交卷</button></div>');
+  document.querySelectorAll("[data-ejump]").forEach(b=>b.onclick=()=>{examIdx=+b.dataset.ejump;closeDrawer();focusStem=true;renderExam();});
+  $("ovSubmit").onclick=()=>{closeDrawer();confirmSubmit();};
+}
+$("overviewBtn").onclick=()=>{
+  if(viewCtx==="exam")examOverview();
+  else if(viewCtx==="review")showReviewOverview(reviewRec);
+  else practiceOverview();};
+
 load();
 </script></body></html>
