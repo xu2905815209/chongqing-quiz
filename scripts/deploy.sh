@@ -18,7 +18,7 @@ else
 fi
 
 $SSH "$DEPLOY_HOST" 'mkdir -p /opt/quiz'
-$SCP app/server.py app/index.html "$DEPLOY_HOST:/opt/quiz/"
+$SCP app/server.py app/index.html app/sw.js app/manifest.webmanifest app/icon.svg "$DEPLOY_HOST:/opt/quiz/"
 $SCP "$DATA" "$DEPLOY_HOST:/opt/quiz/questions.json"
 if [ -d data/images ] && [ -n "$(ls -A data/images 2>/dev/null)" ]; then
   $SSH "$DEPLOY_HOST" 'mkdir -p /opt/quiz/images'
