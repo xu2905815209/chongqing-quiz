@@ -1,0 +1,6 @@
+deploy.local.env
+.deployed-hash
+.secret
+__pycache__/
+*.pyc
+.DS_Store

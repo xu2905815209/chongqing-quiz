@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>重庆大学真题选择题速刷 · 考前急救包</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--text:#17181c;--muted:#6b7280;--line:#e5e7eb;--red:#d92d20;--redbg:#fef2f2;--accent:#b42318;--chip:#fff;--shadow:0 1px 3px rgba(16,24,40,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#101114;--card:#1b1d21;--text:#f2f3f5;--muted:#9ca3af;--line:#2b2e35;--red:#ff6b5e;--redbg:#2b1714;--accent:#ff6b5e;--chip:#1b1d21;--shadow:none}}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-top));z-index:10}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:18px;margin:0}.sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.stats{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pill{font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--muted)}
+.pill b{color:var(--text)}
+.bar{height:6px;background:var(--line);border-radius:99px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:9px}
+input[type=search]{flex:1;min-width:130px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:var(--bg);color:var(--text)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--chip);color:var(--muted);padding:8px 11px;font-size:13.5px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff;font-weight:600}
+button.chip{padding:6px 11px;border:1px solid var(--line);background:var(--chip);color:var(--text);border-radius:999px;font-size:13.5px;cursor:pointer}
+button.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.chip small{opacity:.75}
+#years{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+label.sw{font-size:13.5px;display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--muted)}
+.meta{font-size:12.5px;color:var(--muted);margin-top:7px}
+main{max-width:860px;margin:0 auto;padding:12px 12px 90px}
+.card{background:var(--card);border-radius:14px;padding:15px 16px;margin-bottom:10px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.card.done{opacity:.62}
+.tag{display:inline-block;font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 7px;margin-bottom:7px}
+.stem{font-size:var(--fs,16px);line-height:1.65;font-weight:600;word-break:break-word}
+.stem .ans{color:var(--red);font-weight:800;padding:0 1px}
+.opt{font-size:calc(var(--fs,16px) - 1px);line-height:1.6;padding:6px 9px;border-radius:8px;margin-top:4px;word-break:break-word}
+.opt.right{color:var(--red);font-weight:700;background:var(--redbg)}
+body.hide-ans .stem .ans{color:transparent;background:var(--line);border-radius:4px}
+body.hide-ans .opt.right{color:inherit;font-weight:400;background:none}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts button{flex:1;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:13.5px;cursor:pointer}
+.acts button.on-star{color:#b54708;border-color:#fdb022;background:#fffaeb;font-weight:700}
+.acts button.on-done{color:#027a48;border-color:#32d583;background:#ecfdf3;font-weight:700}
+@media(prefers-color-scheme:dark){.acts button.on-star{background:#2b2108}.acts button.on-done{background:#0a2417}}
+.nav{display:flex;gap:8px;margin-top:12px}
+.nav button{flex:1;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px;cursor:pointer}
+.nav button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:50px 10px;line-height:1.8}
+#login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+#login .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px 24px;width:100%;max-width:350px;box-shadow:var(--shadow);text-align:center}
+#login .badge{display:inline-block;background:var(--redbg);color:var(--red);font-weight:800;font-size:12px;border-radius:999px;padding:4px 11px;margin-bottom:10px}
+#login h2{font-size:19px;margin:0 0 6px}#login p{color:var(--muted);font-size:14px;margin:0 0 18px;line-height:1.6}
+#login input{width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;font-size:19px;text-align:center;letter-spacing:5px;background:var(--bg);color:var(--text)}
+#login button{width:100%;margin-top:12px;padding:13px;border:0;border-radius:11px;background:var(--accent);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+#err{color:var(--red);font-size:14px;min-height:20px;margin-top:8px}
+#top{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:18px;box-shadow:var(--shadow);cursor:pointer;display:none;z-index:20}
+</style></head><body>
+<div id="login" style="display:none"><div class="box">
+<span class="badge">考前急救包</span>
+<h2>重庆大学真题选择题速刷</h2><p>2013–2026 专业课真题<br>括号里是答案 · 正确选项标红<br>打开直接记忆，不用做题</p>
+<input id="pw" type="password" inputmode="numeric" autocomplete="current-password" placeholder="访问密码">
+<button id="go">进入速刷</button><div id="err"></div></div></div>
+
+<header id="hd" style="display:none"><div class="wrap">
+<h1>重庆大学真题选择题速刷 <span style="color:var(--red)">· 考前急救包</span></h1>
+<div class="sub">括号里是答案，正确选项标红 — 只记忆，不做题</div>
+<div class="stats" id="stats"></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="row">
+<input type="search" id="q" placeholder="搜索题干 / 选项 / 年份…">
+<div class="seg" id="mode">
+<button data-m="list" class="on">列表速刷</button><button data-m="single">单题突击</button><button data-m="star">只看生题</button>
+</div></div>
+<div id="years"></div>
+<div class="row">
+<label class="sw"><input type="checkbox" id="hide"> 隐藏答案自测</label>
+<button class="chip" id="shuffle">🔀 随机顺序</button>
+<button class="chip" id="fsDown">A−</button><button class="chip" id="fsUp">A＋</button>
+<span class="meta" id="meta" style="margin:0"></span>
+</div>
+</div></header>
+<main id="list"></main>
+<button id="top" title="回到顶部">↑</button>
+<script>
+let ALL=[], year="全部", mode="list", idx=0, shuffled=false;
+const $=id=>document.getElementById(id);
+const store=JSON.parse(localStorage.getItem("quiz-marks")||"{}");
+function save(){localStorage.setItem("quiz-marks",JSON.stringify(store));}
+function qid(q,i){return q.id||((q.year||"")+"-"+(q.number||"")+"-"+i);}
+ALL.forEach(()=>{});
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function stemHtml(q){
+  let s=esc(q.stem||"");
+  s=s.replace(/([（(【\[]\s*)([A-Za-z]{1,4})(\s*[）)】\]])/g,(m,a,b,c)=>a+'<span class="ans">'+b+'</span>'+c);
+  return s;
+}
+function optsOf(q){
+  if(Array.isArray(q.options)) return q.options.map((v,i)=>[String.fromCharCode(65+i),typeof v==="object"?(v.text??v.content??""):v]);
+  return Object.entries(q.options||{}).sort();
+}
+function items(){
+  const kw=$("q").value.trim().toLowerCase();
+  let it=ALL.filter(q=>(year==="全部"||String(q.year)===year));
+  if(mode==="star") it=it.filter(q=>store[q._id]==="star");
+  if(kw) it=it.filter(q=>JSON.stringify(q).toLowerCase().includes(kw));
+  return it;
+}
+function cardHtml(q){
+  const ans=String(q.answer||"").toUpperCase();
+  const opts=optsOf(q).map(([k,v])=>{
+    const right=ans.includes(String(k).toUpperCase());
+    return '<div class="opt'+(right?' right':'')+'">'+esc(k)+'. '+esc(v)+(right?' ✓':'')+'</div>';
+  }).join("");
+  const tag=[q.year?q.year+" 年":"",q.number?"第 "+q.number+" 题":"",q.source||""].filter(Boolean).join(" · ");
+  const mark=store[q._id]||"";
+  return '<div class="card'+(mark==="done"?' done':'')+'">'+(tag?'<span class="tag">'+esc(tag)+'</span>':"")+
+    '<div class="stem">'+stemHtml(q)+'</div>'+opts+
+    '<div class="acts"><button data-mark="star" data-id="'+esc(q._id)+'" class="'+(mark==="star"?"on-star":"")+'">☆ 生题 · 还不熟</button>'+
+    '<button data-mark="done" data-id="'+esc(q._id)+'" class="'+(mark==="done"?"on-done":"")+'">✓ 已掌握</button></div></div>';
+}
+function bindMarks(){
+  document.querySelectorAll("[data-mark]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.id;
+    store[id]=(store[id]===b.dataset.mark)?"":b.dataset.mark;
+    if(!store[id])delete store[id];
+    save();render(false);
+  });
+}
+function renderStats(){
+  const years=[...new Set(ALL.map(q=>q.year).filter(Boolean))];
+  const star=ALL.filter(q=>store[q._id]==="star").length;
+  const done=ALL.filter(q=>store[q._id]==="done").length;
+  $("stats").innerHTML='<span class="pill">共 <b>'+ALL.length+'</b> 题</span><span class="pill"><b>'+years.length+'</b> 个年份</span>'+
+    '<span class="pill">☆ 生题 <b>'+star+'</b></span><span class="pill">✓ 已掌握 <b>'+done+'</b> / '+ALL.length+'</span>';
+  $("prog").style.width=(ALL.length?Math.round(done/ALL.length*100):0)+"%";
+}
+function render(scroll=true){
+  renderStats();
+  const it=items();
+  $("meta").textContent="显示 "+it.length+" 题";
+  if(!it.length){
+    $("list").innerHTML='<div class="empty">'+(mode==="star"?"还没有标记生题。<br>速刷时点「☆ 生题」，考前只看这些。":"没有符合的题目，换个关键词或年份试试。")+'</div>';
+    return;
+  }
+  if(mode==="single"){
+    idx=Math.max(0,Math.min(idx,it.length-1));
+    $("list").innerHTML='<div class="meta" style="margin-bottom:8px">第 '+(idx+1)+' / '+it.length+' 题 · 键盘 ← → 切换</div>'+cardHtml(it[idx])+
+      '<div class="nav"><button id="prev">← 上一题</button><button id="next" class="primary">下一题 →</button></div>';
+    $("prev").onclick=()=>{idx--;render();};
+    $("next").onclick=()=>{idx++;render();};
+  }else{
+    $("list").innerHTML=it.map(cardHtml).join("");
+  }
+  bindMarks();
+  if(scroll)window.scrollTo(0,0);
+}
+function buildYears(){
+  const counts={};ALL.forEach(q=>{if(q.year)counts[q.year]=(counts[q.year]||0)+1;});
+  const ys=Object.keys(counts).sort();
+  $("years").innerHTML=["全部",...ys].map(y=>'<button class="chip'+(y===year?' on':'')+'" data-y="'+esc(y)+'">'+esc(y)+(y!=="全部"?' <small>'+counts[y]+'</small>':"")+'</button>').join("");
+  document.querySelectorAll("#years .chip").forEach(b=>b.onclick=()=>{year=b.dataset.y;idx=0;buildYears();render();});
+}
+async function load(){
+  const r=await fetch("/api/questions");
+  if(r.status===401){$("login").style.display="flex";$("pw").focus();return;}
+  ALL=await r.json();
+  ALL.forEach((q,i)=>q._id=qid(q,i));
+  $("login").style.display="none";$("hd").style.display="block";
+  buildYears();render();
+}
+async function login(){
+  const r=await fetch("/login",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({password:$("pw").value})});
+  if(r.ok){$("err").textContent="";load();}
+  else $("err").textContent="密码不对，再试一次";
+}
+$("go").onclick=login;
+$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
+$("q").addEventListener("input",()=>{idx=0;render(false);});
+$("hide").addEventListener("change",e=>document.body.classList.toggle("hide-ans",e.target.checked));
+document.querySelectorAll("#mode button").forEach(b=>b.onclick=()=>{
+  mode=b.dataset.m;idx=0;
+  document.querySelectorAll("#mode button").forEach(x=>x.classList.toggle("on",x===b));
+  render();
+});
+$("shuffle").onclick=()=>{
+  for(let i=ALL.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ALL[i],ALL[j]]=[ALL[j],ALL[i]];}
+  idx=0;render();
+};
+let fs=parseInt(localStorage.getItem("quiz-fs")||"16");
+function applyFs(){document.documentElement.style.setProperty("--fs",fs+"px");localStorage.setItem("quiz-fs",fs);}
+$("fsUp").onclick=()=>{fs=Math.min(22,fs+1);applyFs();};
+$("fsDown").onclick=()=>{fs=Math.max(13,fs-1);applyFs();};
+applyFs();
+document.addEventListener("keydown",e=>{
+  if(mode!=="single")return;
+  if(e.key==="ArrowRight"){idx++;render();}
+  if(e.key==="ArrowLeft"){idx--;render();}
+});
+window.addEventListener("scroll",()=>{$("top").style.display=window.scrollY>600?"block":"none";});
+$("top").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+load();
+</script></body></html>
