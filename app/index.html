@@ -10,29 +10,33 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink)}
 button{font-family:inherit;cursor:pointer}
-header{background:var(--navy);color:#f5efe2;padding:calc(10px + env(safe-area-inset-top)) 16px 12px}
+header{background:var(--paper);color:var(--navy);padding:calc(14px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto}
-h1{font-size:16px;margin:0;font-weight:700}
-h1 small{display:block;font-size:11.5px;font-weight:400;color:#b9c8d8;margin-top:2px}
-#offlineBtn{background:transparent;border:1px solid #4a6a8a;color:#e8eef5;border-radius:999px;padding:6px 12px;font-size:12.5px;white-space:nowrap}
-#offlineBtn.saved{border-color:#7fb08f;color:#bfe3cc}
+.badge825{flex:none;background:var(--navy);color:#faf6ee;font-family:Georgia,"Songti SC",serif;font-size:20px;font-weight:700;border-radius:9px;padding:7px 10px;letter-spacing:1px}
+h1{font-size:19px;margin:0;font-weight:700;font-family:"Songti SC","STSong",serif;letter-spacing:1px}
+h1 small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:3px;letter-spacing:2px}
+#offlineBtn{background:transparent;border:1px solid var(--line);color:var(--navy);border-radius:999px;padding:6px 11px;font-size:12px;white-space:nowrap}
+#offlineBtn.saved{border-color:#7fb08f;color:var(--green)}
 main{max-width:640px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
-.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.modes button{padding:12px 2px;border:1.5px solid var(--line);background:var(--card);border-radius:13px;font-size:14.5px;font-weight:600;color:var(--navy)}
-.modes button.on{background:var(--navy);border-color:var(--navy);color:#f5efe2}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.modes button{padding:10px 2px 9px;border:0;border-bottom:3px solid transparent;background:transparent;font-size:16px;font-weight:600;color:var(--navy);font-family:"Songti SC","STSong",serif}
+.modes button.on{color:var(--red);border-bottom-color:var(--red)}
 .modes button small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:2px}
-.modes button.on small{color:#b9c8d8}
+.modes button.on small{color:var(--red)}
 .filters{display:flex;gap:8px;margin-top:10px}
 .filters select,.filters input{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px;color:var(--ink)}
-.progress{display:flex;align-items:center;gap:10px;margin:14px 2px 10px;font-size:12.5px;color:var(--muted)}
-.bar{flex:1;height:5px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress{margin:14px 2px 10px;font-size:13px;color:var(--muted)}
+.progress .prow{display:flex;justify-content:space-between;align-items:baseline}
+.progress .ptitle{font-size:17px;color:var(--navy);font-weight:700;font-family:"Songti SC","STSong",serif}
+.progress .bar{margin-top:8px}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--red);width:0;transition:width.25s}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;box-shadow:0 2px 10px rgba(22,50,79,.05)}
-.tag{display:inline-block;font-size:12px;color:var(--navy2);background:#eef2f6;border-radius:6px;padding:3px 8px;margin-bottom:10px}
-.stem{font-size:17px;line-height:1.7;font-weight:600;word-break:break-word}
+.tag{display:inline-block;font-size:12.5px;color:var(--navy);background:#f0e7d8;border-radius:999px;padding:4px 12px;margin-bottom:12px}
+.stem{font-size:19px;line-height:1.65;font-weight:600;word-break:break-word;font-family:"Songti SC","STSong",serif;color:var(--navy)}
 .qimg{display:block;max-width:100%;max-height:320px;margin:12px auto 4px;border-radius:10px;border:1px solid var(--line);background:#fff}
 .opts{margin-top:14px;display:flex;flex-direction:column;gap:9px}
-.opt{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;padding:13px 14px;border:1.5px solid var(--line);border-radius:13px;background:#fff;font-size:15.5px;line-height:1.55;color:var(--ink)}
+.opt{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;padding:14px;border:1.5px solid #d8d2c4;border-radius:14px;background:#fff;font-size:15.5px;line-height:1.55;color:var(--ink)}
 .opt.k{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--navy2);color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-top:1px}
 .opt.sel{border-color:var(--navy);background:#eef2f6}
 .opt.sel.k{background:var(--navy);color:#fff}
@@ -46,9 +50,10 @@ main{max-width:640px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-i
 .feedback.ok{display:block;background:var(--greenbg);color:#14532d}
 .feedback.bad{display:block;background:var(--redbg);color:#7a2317}
 .feedback.expl{margin-top:6px;color:var(--ink);font-size:13.5px}
-.acts{display:flex;gap:8px;margin-top:14px}
-.acts button{flex:1;padding:10px 4px;border:1px solid var(--line);background:var(--paper);border-radius:11px;font-size:13.5px;color:var(--navy)}
-.acts button.on{background:var(--navy);color:#f5efe2;border-color:var(--navy)}
+.acts{display:flex;margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
+.acts button{flex:1;padding:11px 4px;border:0;background:transparent;font-size:14.5px;color:var(--navy)}
+.acts button+button{border-left:1px solid var(--line)}
+.acts button.on{color:var(--green);font-weight:700}
 #submitBtn{width:100%;margin-top:14px;padding:14px;border:0;border-radius:13px;background:var(--red);color:#fff;font-size:16px;font-weight:700;display:none}
 .bottomnav{position:fixed;left:0;right:0;bottom:0;background:rgba(250,246,238,.96);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:20}
 .bottomnav.in{max-width:640px;margin:0 auto;display:flex;gap:10px}
@@ -88,7 +93,7 @@ main{max-width:640px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-i
 <button id="useOffline" class="ghost">使用已保存的离线包</button>
 <div id="err"></div></div></div>
 <header id="hd" style="display:none"><div class="hrow">
-<h1>重庆大学 825 真题速刷<small id="subtitle">2013–2025 · 300 题</small></h1>
+<div style="display:flex;align-items:center;gap:12px"><span class="badge825">825</span><h1>重庆大学真题速刷<small id="subtitle">机械设计基础 · 考前高效练</small></h1></div>
 <button id="offlineBtn">保存到本机</button>
 </div></header>
 <main id="main" style="display:none">
@@ -102,12 +107,14 @@ main{max-width:640px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-i
 <div class="filters">
 <select id="yearSel" aria-label="年份筛选"></select>
 <input id="search" type="search" placeholder="搜题干 / 选项" aria-label="搜索题目">
+<button id="hfBtn" style="flex:none;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--red);font-size:14px;font-weight:600">高频速记</button>
 </div>
+<div class="offpanel" id="hfpanel" style="white-space:pre-wrap;color:var(--ink)"></div>
 <div id="view"></div>
 </main>
 <div class="bottomnav" id="bottomnav" style="display:none"><div class="in">
-<button id="prevBtn">← 上一题</button>
-<button id="nextBtn" class="primary">下一题 →</button>
+<button id="prevBtn">上一题</button>
+<button id="nextBtn" class="primary">下一题</button>
 </div></div>
 <div id="lightbox" role="dialog" aria-label="题图大图"><img id="lightImg" alt="题图大图"></div>
 <div id="toast" role="status"></div>
@@ -142,7 +149,7 @@ if(m==="chapter"){renderChapterList();return;}buildQueue();renderQuestion();}
 function renderCounts(){$("cntSeq").textContent=ALL.length+" 题";$("cntWrong").textContent=Object.keys(wrong).length+" 题";}
 function renderChapterList(){
 renderCounts();$("bottomnav").style.display="none";const chs=chapters();
-$("view").innerHTML='<div class="progress"><span>选一章开始 · 共 '+chs.length+' 章</span><div class="bar"><i style="width:'+(ALL.length?Math.round(Object.keys(answers).length/ALL.length*100):0)+'%"></i></div><span>已答 '+Object.keys(answers).length+'/'+ALL.length+'</span></div>'+
+$("view").innerHTML='<div class="progress"><div class="prow"><span class="ptitle">按章节 · 共 '+chs.length+' 章</span><span>已完成 '+Object.keys(answers).length+' 题</span></div><div class="bar"><i style="width:'+(ALL.length?Math.round(Object.keys(answers).length/ALL.length*100):0)+'%"></i></div></div>'+
 chs.map(c=>{const d=c.list.filter(q=>answers[q.id]).length,w=c.list.filter(q=>wrong[q.id]).length;
 return '<button class="chapter" data-ch="'+esc(c.id)+'"><span><b>'+esc(c.name)+'</b><br><small>已答 '+d+(w?' · 错题 '+w:'')+'</small></span><span class="cnt">'+c.list.length+' 题</span></button>';}).join("");
 document.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{chapterId=b.dataset.ch;chapterSub="sequence";buildQueue();renderQuestion();});
@@ -157,13 +164,13 @@ selected=new Set();answered=false;
 savedPos={mode,chapterId,id:q.id};LS.set("quiz-pos",savedPos);
 const subtools=mode==="chapter"?'<div class="subtools">'+[["sequence","本章顺序"],["random","本章随机"],["wrong","本章错题"]].map(([k,l])=>'<button data-sub="'+k+'" class="'+(chapterSub===k?"on":"")+'">'+l+'</button>').join("")+'</div>':"";
 const opts=Object.entries(q.options||{}).sort().map(([k,v])=>'<button class="opt" data-k="'+esc(k)+'" aria-label="选项 '+esc(k)+'"><span class="k">'+esc(k)+'</span><span>'+esc(v)+((q.option_images&&q.option_images[k])?'<br><img src="'+esc(imgSrc(q.option_images[k]))+'" alt="选项 '+esc(k)+' 图">':"")+'</span></button>').join("");
-view.innerHTML='<div class="progress"><span>'+(idx+1)+' / '+queue.length+'</span><div class="bar"><i style="width:'+Math.round((idx+1)/queue.length*100)+'%"></i></div><span>已答 '+Object.keys(answers).length+' · 错题 '+Object.keys(wrong).length+'</span></div>'+subtools+
+view.innerHTML='<div class="progress"><div class="prow"><span class="ptitle">'+esc(q.year)+' 年真题 · '+(idx+1)+' / '+queue.length+'</span><span>已完成 '+Object.keys(answers).length+' 题</span></div><div class="bar"><i style="width:'+Math.round((idx+1)/queue.length*100)+'%"></i></div></div>'+subtools+
 '<article class="card"><span class="tag">'+esc(q.year)+' 年 · 第 '+esc(q.number)+' 题'+(q.chapter?' · '+esc(q.chapter):"")+'</span><div class="stem">'+esc(stemBlank(q.stem))+'</div>'+
 (q.image?'<img class="qimg" id="qimg" src="'+esc(imgSrc(q.image))+'" alt="题图，点击放大">':"")+
 '<div class="opts" role="group" aria-label="选项">'+opts+'</div><button id="submitBtn">提交答案</button><div class="feedback" id="feedback" role="status"></div>'+
-'<div class="acts"><button id="wrongBtn">'+(wrong[q.id]?"移出错题":"加入错题")+'</button><button id="masterBtn" class="'+(mastered[q.id]?"on":"")+'">'+(mastered[q.id]?"✓ 已掌握":"标记掌握")+'</button></div></article>';
+'<div class="acts"><button id="wrongBtn">☆ '+(wrong[q.id]?"移出错题本":"加入错题本")+'</button><button id="masterBtn" class="'+(mastered[q.id]?"on":"")+'">'+(mastered[q.id]?"✓ 已掌握":"标记掌握")+'</button></div></article>';
 $("bottomnav").style.display="block";$("prevBtn").disabled=idx<=0;
-$("nextBtn").textContent=idx>=queue.length-1?"最后一题":"下一题 →";$("nextBtn").disabled=idx>=queue.length-1;
+$("nextBtn").textContent=idx>=queue.length-1?"最后一题":"下一题";$("nextBtn").disabled=idx>=queue.length-1;
 const multi=String(q.answer||"").length>1;if(multi)$("submitBtn").style.display="block";
 document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(b.dataset.k,multi));
 $("submitBtn").onclick=()=>selected.size?grade():toast("先选至少一个选项");
@@ -188,8 +195,8 @@ if(ans.includes(k))b.classList.add("right");else if(selected.has(k))b.classList.
 b.setAttribute("aria-label","选项 "+k+(ans.includes(k)?"，正确答案":selected.has(k)?"，你的选择":""));});
 $("submitBtn").style.display="none";
 const fb=$("feedback");fb.className="feedback "+(ok?"ok":"bad");
-fb.innerHTML=(ok?"✓ 答对了":"✗ 答错了，已加入错题")+" · 正确答案 <b>"+esc(ans)+"</b>"+(q.explanation?'<div class="expl">解析：'+esc(q.explanation)+"</div>":"");
-$("wrongBtn").textContent=wrong[q.id]?"移出错题":"加入错题";
+fb.innerHTML=(ok?"✓ 回答正确":"✗ 回答错误，已加入错题本")+" · 正确答案 <b>"+esc(ans)+"</b>"+(q.explanation?'<div class="expl">解析：'+esc(q.explanation)+"</div>":"");
+$("wrongBtn").textContent="☆ "+(wrong[q.id]?"移出错题本":"加入错题本");
 }
 $("prevBtn").onclick=()=>{if(idx>0){idx--;renderQuestion();}};
 $("nextBtn").onclick=()=>{if(idx<queue.length-1){idx++;renderQuestion();}};
@@ -202,7 +209,7 @@ $("yearSel").innerHTML='<option value="全部">全部年份</option>'+Object.key
 function startApp(){
 byId={};ALL.forEach(q=>byId[q.id]=q);
 $("login").style.display="none";$("hd").style.display="block";$("main").style.display="block";
-$("subtitle").textContent="2013–2025 · "+ALL.length+" 题"+(usingOffline?" · 离线包":"");
+$("subtitle").textContent="机械设计基础 · 考前高效练"+(usingOffline?" · 离线包":"");
 buildYears();
 if(savedPos&&byId[savedPos.id]&&savedPos.mode){mode=savedPos.mode;chapterId=savedPos.chapterId||null;
 document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===mode));
@@ -237,6 +244,11 @@ ib.onclick=async()=>{window._installPrompt.prompt();await window._installPrompt.
 if(b&&navigator.onLine&&!usingOffline){try{const r=await fetch("/api/offline-version");
 if(r.ok){const v=await r.json();if(v.version&&v.version!==b.version)toast("题库有新版本，点「更新离线包」同步");}}catch(e){}}
 }
+$("hfBtn").onclick=async()=>{const p=$("hfpanel");
+  if(p.style.display==="block"){p.style.display="none";return;}
+  p.style.display="block";p.textContent="加载中…";
+  try{const r=await fetch("/api/highfreq");p.textContent=r.ok?await r.text():"速记暂不可用（离线包未包含）";}
+  catch(e){p.textContent="离线状态下速记暂不可用";}};
 $("offlineBtn").onclick=()=>{const p=$("offpanel");p.style.display=p.style.display==="block"?"none":"block";refreshOfflinePanel();};
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window._installPrompt=e;refreshOfflinePanel();});
 async function load(){

@@ -115,6 +115,16 @@ class H(BaseHTTPRequestHandler):
                     self.send_body(200, f.read(), ctype)
             else:
                 self.send_body(404, '{"error":"not found"}')
+        elif p == "/api/highfreq":
+            if not self.authed():
+                self.send_body(401, '{"error":"unauthorized"}')
+            else:
+                fp = os.path.join(BASE, "highfreq-notes.md")
+                if os.path.isfile(fp):
+                    with open(fp, encoding="utf-8") as f:
+                        self.send_body(200, f.read(), "text/plain; charset=utf-8")
+                else:
+                    self.send_body(404, '{"error":"not found"}')
         elif p in ("/api/offline-bundle", "/api/offline-version"):
             if not self.authed():
                 self.send_body(401, '{"error":"unauthorized"}')
