@@ -13,6 +13,7 @@
 | answer | string | 是 | 正确选项字母，大写，如 `"B"`；多选写 `"AB"` |
 | source | string | 是 | 来源，如 `重庆大学2024年专业课真题` |
 | id | string | 是 | 稳定唯一 ID，格式 `cqu825-年份-题号`（如 `cqu825-2024-01`）；改题干不要改 id（错题/进度记录靠它） |
+| module | string | 是 | 原卷模块：`mechanism` 机械原理 / `design` 机械设计，由 source 建立；2024/2025 卷 1–10 原理、11–25 设计 |
 | chapter_id | string | 是 | 章节 ID，见下方章节目录，稳定不变 |
 | chapter | string | 是 | 中文章节名，必须与 chapter_id 对应 |
 | explanation | string | 否 | 解析（有才填，不要编造） |
@@ -49,6 +50,7 @@ python3 scripts/validate_questions.py data/questions.json
 
 ## 章节目录（18 章）
 
+| module | string | 是 | 原卷模块：`mechanism` 机械原理 / `design` 机械设计，由 source 建立；2024/2025 卷 1–10 原理、11–25 设计 |
 | chapter_id | 章节 |
 |---|---|
 | mech-structure | 机构组成与自由度 |
