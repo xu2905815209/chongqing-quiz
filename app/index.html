@@ -369,7 +369,7 @@ function composeExam(){
   const template=ALL.filter(q=>q.year===templateYear).sort((a,b)=>a.number-b.number);
   const used=new Set(),picked=[];
   template.forEach(tq=>{
-    let pool=shuffled(ALL.filter(q=>q.chapter_id===tq.chapter_id&&examEligible(q)&&!used.has(q.id)));
+    let pool=shuffled(ALL.filter(q=>q.module===tq.module&&q.chapter_id===tq.chapter_id&&examEligible(q)&&!used.has(q.id)));
     // 次级偏好:同题位模板带图时优先带图题
     if(tq.image){const withImg=pool.filter(q=>q.image);if(withImg.length)pool=withImg.concat(pool.filter(q=>!q.image));}
     const pick=pool[0]||tq; // 模板原题为可行解,禁止跨章凑数
@@ -380,11 +380,12 @@ function composeExam(){
   let imgCount=picked.filter(q=>q.image).length;
   for(let i=0;i<picked.length&&imgCount<tplImages;i++){
     if(picked[i].image)continue;
-    const alt=ALL.find(q=>q.chapter_id===picked[i].chapter_id&&q.image&&examEligible(q)&&!used.has(q.id));
+    const alt=ALL.find(q=>q.module===picked[i].module&&q.chapter_id===picked[i].chapter_id&&q.image&&examEligible(q)&&!used.has(q.id));
     if(alt){used.delete(picked[i].id);used.add(alt.id);picked[i]=alt;imgCount++;}
   }
   const quotas={};picked.forEach(q=>quotas[q.chapter_id]=(quotas[q.chapter_id]||0)+1);
-  return {blueprint:{version:BLUEPRINT_VERSION,templateYear,quotas,templateImages:tplImages},
+  const moduleCounts={mechanism:picked.filter(q=>q.module==="mechanism").length,design:picked.filter(q=>q.module==="design").length};
+  return {blueprint:{version:BLUEPRINT_VERSION,templateYear,quotas,moduleCounts,templateImages:tplImages},
           questions:picked};
 }
 function startExam(){setHash("#/825/exam");document.body.classList.add("compact");
@@ -392,7 +393,7 @@ function startExam(){setHash("#/825/exam");document.body.classList.add("compact"
   if(cur&&cur.qids&&cur.qids.every(id=>byId[id])){exam=cur;}
   else{
     const {blueprint,questions}=composeExam();
-    exam={id:"exam-"+Date.now(),blueprintVersion:blueprint.version,templateYear:blueprint.templateYear,quotas:blueprint.quotas,
+    exam={id:"exam-"+Date.now(),blueprintVersion:blueprint.version,templateYear:blueprint.templateYear,quotas:blueprint.quotas,moduleCounts:blueprint.moduleCounts,
       qids:questions.map(q=>q.id),answers:{},uncertain:{},startedAt:Date.now(),submittedAt:null};
     LS.set(EXAM_KEY,exam);
   }
@@ -446,8 +447,10 @@ function submitExam(){
     else{wrongN++;wrong[id]=true;}
     answers[id]={sel:a||"",ok:a===String(q.answer).toUpperCase()};});
   saveState();
-  const snapshot=exam.qids.map(id=>{const q=byId[id];return{id:q.id,year:q.year,number:q.number,chapter:q.chapter,stem:q.stem,options:q.options,answer:q.answer,explanation:q.explanation||"",source:q.source,image:q.image||null};});
-  const rec={id:exam.id,blueprintVersion:exam.blueprintVersion,templateYear:exam.templateYear||null,quotas:exam.quotas,qids:exam.qids,snapshot,
+  const snapshot=exam.qids.map(id=>{const q=byId[id];return{id:q.id,year:q.year,number:q.number,module:q.module,chapter:q.chapter,stem:q.stem,options:q.options,answer:q.answer,explanation:q.explanation||"",source:q.source,image:q.image||null};});
+  const mechCorrect=exam.qids.filter(id=>byId[id].module==="mechanism"&&exam.answers[id]===String(byId[id].answer).toUpperCase()).length;
+  const designCorrect=correct-mechCorrect;
+  const rec={id:exam.id,mechCorrect,designCorrect,points:correct*2,moduleCounts:exam.moduleCounts||{mechanism:10,design:15},blueprintVersion:exam.blueprintVersion,templateYear:exam.templateYear||null,quotas:exam.quotas,qids:exam.qids,snapshot,
     answers:exam.answers,uncertain:exam.uncertain,startedAt:exam.startedAt,submittedAt:exam.submittedAt,
     correct,wrong:wrongN,unanswered,uncertainCount:Object.keys(exam.uncertain).length,
     score:correct,accuracy:Math.round(correct/25*100),durationMs:exam.submittedAt-exam.startedAt};
@@ -477,7 +480,8 @@ function showReviewOverview(rec){
   viewCtx="reviewOverview";reviewRec=rec;showPracticeChrome(false);$("bottomnav").style.display="none";
   setHeader("825","模拟复核","点题号逐题复核");
   $("view").innerHTML='<button class="menuitem" id="backScores"><span>‹ 成绩列表</span></button>'+
-   '<div class="card"><div class="stem" style="font-size:22px">'+rec.correct+' / 25 · 正确率 '+rec.accuracy+'%</div>'+
+   '<div class="card"><div class="stem" style="font-size:22px">'+(rec.points??rec.correct*2)+' 分 / 50 · 正确率 '+rec.accuracy+'%</div>'+
+   '<p class="legend">原理 '+(rec.mechCorrect??"-")+'/10 + 设计 '+(rec.designCorrect??"-")+'/15 · 答对 '+rec.correct+'/25</p>'+
    '<p class="legend">用时 '+fmtTime(rec.durationMs)+' · 正确 '+rec.correct+' · 错误 '+rec.wrong+' · 未答 '+rec.unanswered+' · 不确定 '+rec.uncertainCount+'<br>'+new Date(rec.submittedAt).toLocaleString("zh-CN")+'</p>'+
    '<div class="subtools">'+[["all","全部"],["wrong","答错"],["unanswered","未答"],["correct","答对"],["uncertain","不确定"]].map(([k,l])=>'<button data-rf="'+k+'" class="'+(reviewFilter===k?"on":"")+'">'+l+'</button>').join("")+'</div>'+
    '<div class="grid">'+rec.qids.map((id,i)=>{const st=reviewStatus(rec,id);

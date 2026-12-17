@@ -27,7 +27,7 @@ CHAPTERS = {
 chapter_counts = Counter()
 for i, q in enumerate(data):
     tag = f"#{i} {q.get('year')}-{q.get('number')}"
-    for f in ("id", "year", "number", "chapter_id", "chapter", "stem", "options", "answer", "source"):
+    for f in ("id", "year", "number", "module", "chapter_id", "chapter", "stem", "options", "answer", "source"):
         if f not in q:
             errors.append(f"{tag}: missing field {f}")
     if errors and len(errors) > 50:
@@ -40,6 +40,12 @@ for i, q in enumerate(data):
     if qid in seen_ids:
         errors.append(f"{tag}: duplicate id {qid}")
     seen_ids.add(qid)
+    if q.get("module") not in ("mechanism", "design"):
+        errors.append(f"{tag}: module must be mechanism/design, got {q.get('module')}")
+    if q.get("year") in (2024, 2025):
+        want = "mechanism" if q.get("number", 99) <= 10 else "design"
+        if q.get("module") != want:
+            errors.append(f"{tag}: module {q.get('module')} != template module {want}")
     cid = q.get("chapter_id")
     if cid not in CHAPTERS:
         errors.append(f"{tag}: unknown chapter_id {cid}")
