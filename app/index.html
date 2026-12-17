@@ -35,6 +35,7 @@ main{max-width:860px;margin:0 auto;padding:12px 12px 90px}
 .opt.right{color:var(--red);font-weight:700;background:var(--redbg)}
 body.hide-ans .stem .ans{color:transparent;background:var(--line);border-radius:4px}
 body.hide-ans .opt.right{color:inherit;font-weight:400;background:none}
+body.hide-ans .tick{display:none}
 .expl{margin-top:9px;font-size:13.5px;line-height:1.65;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 11px}
 .expl b{color:var(--text)}
 .acts{display:flex;gap:8px;margin-top:10px}
@@ -59,7 +60,7 @@ body.hide-ans .opt.right{color:inherit;font-weight:400;background:none}
 </style></head><body>
 <div id="login" style="display:none"><div class="box">
 <span class="badge">考前急救包</span>
-<h2>重庆大学真题选择题速刷</h2><p>2013–2026 专业课真题<br>括号里是答案 · 正确选项标红<br>打开直接记忆，不用做题</p>
+<h2>重庆大学真题选择题速刷</h2><p>2013–2025 专业课真题<br>括号里是答案 · 正确选项标红<br>打开直接记忆，不用做题</p>
 <input id="pw" type="password" inputmode="numeric" autocomplete="current-password" placeholder="访问密码">
 <button id="go">进入速刷</button><div id="err"></div></div></div>
 
@@ -111,7 +112,7 @@ function cardHtml(q){
   const ans=String(q.answer||"").toUpperCase();
   const opts=optsOf(q).map(([k,v])=>{
     const right=ans.includes(String(k).toUpperCase());
-    return '<div class="opt'+(right?' right':'')+'">'+esc(k)+'. '+esc(v)+(right?' ✓':'')+'</div>';
+    return '<div class="opt'+(right?' right':'')+'">'+esc(k)+'. '+esc(v)+(right?' <span class="tick">✓</span>':'')+'</div>';
   }).join("");
   const tag=[q.year?q.year+" 年":"",q.number?"第 "+q.number+" 题":"",q.source||""].filter(Boolean).join(" · ");
   const mark=store[q._id]||"";
