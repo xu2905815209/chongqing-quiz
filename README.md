@@ -5,6 +5,11 @@
 
 线上地址：https://quiz.castillo.cc.cd/（访问密码由站长分发，不写在仓库里）
 
+题库：`data/questions.json`，300 题（2013–2025，重庆大学825机械设计基础），
+由原始合订本逐题提取、答案逐题求解并复核。
+原始 PDF（83MB 合订本）在 Release 附件里：
+[v0.1-source](https://github.com/xu2905815209/chongqing-quiz/releases/tag/v0.1-source)
+
 ## 功能
 
 - 列表速刷：按年份筛选（带题量）、全文搜索、顺序浏览
