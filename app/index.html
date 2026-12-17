@@ -134,7 +134,7 @@ const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 let answers=LS.get("quiz-answers",{}),wrong=LS.get("quiz-wrong",{}),mastered=LS.get("quiz-mastered",{}),savedPos=LS.get("quiz-pos",null);
 function saveState(){LS.set("quiz-answers",answers);LS.set("quiz-wrong",wrong);LS.set("quiz-mastered",mastered);}
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",2600);}
-function stemBlank(s){return String(s||"").replace(/([（(\]])/g,"$1 $2");}
+function stemBlank(s){return String(s||"").replace(/([\uFF08(])\s*[A-E]{1,4}\s*([\uFF09)])/g,function(m,a,b){return a+" "+b;});}
 function imgSrc(p){return offlineImages[p]||("/"+p);}
 function chapters(){const m=new Map();ALL.forEach(q=>{if(!m.has(q.chapter_id))m.set(q.chapter_id,{id:q.chapter_id,name:q.chapter||q.chapter_id,list:[]});m.get(q.chapter_id).list.push(q);});return[...m.values()];}
 function filtered(l){return l.filter(q=>(yearFilter==="全部"||String(q.year)===yearFilter)&&(!keyword||(q.stem+JSON.stringify(q.options)).toLowerCase().includes(keyword)));}
