@@ -20,6 +20,11 @@ fi
 $SSH "$DEPLOY_HOST" 'mkdir -p /opt/quiz'
 $SCP app/server.py app/index.html "$DEPLOY_HOST:/opt/quiz/"
 $SCP "$DATA" "$DEPLOY_HOST:/opt/quiz/questions.json"
+if [ -d data/images ] && [ -n "$(ls -A data/images 2>/dev/null)" ]; then
+  $SSH "$DEPLOY_HOST" 'mkdir -p /opt/quiz/images'
+  $SCP data/images/* "$DEPLOY_HOST:/opt/quiz/images/"
+  echo "Images deployed: $(ls data/images | wc -l)"
+fi
 $SSH "$DEPLOY_HOST" "cat > /etc/systemd/system/quiz.service <<UNIT
 [Unit]
 Description=Chongqing quiz site

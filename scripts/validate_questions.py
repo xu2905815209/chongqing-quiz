@@ -40,6 +40,13 @@ for i, q in enumerate(data):
         errors.append(f"{tag}: stem has no answer letter in brackets")
     elif m.group(1).upper() != ans:
         errors.append(f"{tag}: stem bracket {m.group(1)} != answer {ans}")
+    import os
+    base = os.path.dirname(os.path.abspath(path))
+    for img in [q.get("image")] + list((q.get("option_images") or {}).values()):
+        if img and not os.path.isfile(os.path.join(base, img.replace("images/", "images/", 1))):
+            # image paths are relative to data/ dir, e.g. images/2022-3.png
+            if not os.path.isfile(os.path.join(base, os.path.basename(img))) and not os.path.isfile(os.path.join(os.path.dirname(base), "data", img)):
+                warnings.append(f"{tag}: image file not found locally: {img}")
     for k, v in opts.items():
         if not str(v).strip():
             errors.append(f"{tag}: option {k} is empty")

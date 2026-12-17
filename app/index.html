@@ -43,6 +43,8 @@ body.hide-ans .opt.right{color:inherit;font-weight:400;background:none}
 .nav{display:flex;gap:8px;margin-top:12px}
 .nav button{flex:1;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px;cursor:pointer}
 .nav button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.qimg{display:block;max-width:100%;max-height:340px;margin:9px auto;border-radius:10px;border:1px solid var(--line);background:#fff}
+.opt img{max-height:150px;max-width:100%;border-radius:8px;background:#fff;vertical-align:middle}
 .empty{text-align:center;color:var(--muted);padding:50px 10px;line-height:1.8}
 #login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
 #login .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px 24px;width:100%;max-width:350px;box-shadow:var(--shadow);text-align:center}
@@ -112,7 +114,7 @@ function cardHtml(q){
   const tag=[q.year?q.year+" 年":"",q.number?"第 "+q.number+" 题":"",q.source||""].filter(Boolean).join(" · ");
   const mark=store[q._id]||"";
   return '<div class="card'+(mark==="done"?' done':'')+'">'+(tag?'<span class="tag">'+esc(tag)+'</span>':"")+
-    '<div class="stem">'+stemHtml(q)+'</div>'+opts+
+    '<div class="stem">'+stemHtml(q)+'</div>'+(q.image?'<a href="/'+esc(q.image)+'" target="_blank"><img class="qimg" loading="lazy" src="/'+esc(q.image)+'" alt="题图"></a>':"")+opts+
     '<div class="acts"><button data-mark="star" data-id="'+esc(q._id)+'" class="'+(mark==="star"?"on-star":"")+'">☆ 生题 · 还不熟</button>'+
     '<button data-mark="done" data-id="'+esc(q._id)+'" class="'+(mark==="done"?"on-done":"")+'">✓ 已掌握</button></div></div>';
 }

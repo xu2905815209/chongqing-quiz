@@ -89,6 +89,19 @@ class H(BaseHTTPRequestHandler):
                 self.send_body(401, '{"error":"unauthorized"}')
             else:
                 self.send_body(200, json.dumps(load_questions(), ensure_ascii=False))
+        elif p.startswith("/images/"):
+            if not self.authed():
+                self.send_body(401, '{"error":"unauthorized"}')
+            else:
+                name = os.path.basename(p)
+                fp = os.path.join(BASE, "images", name)
+                ext = os.path.splitext(name)[1].lower()
+                ctypes = {".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp",".gif":"image/gif",".svg":"image/svg+xml"}
+                if ext in ctypes and os.path.isfile(fp):
+                    with open(fp, "rb") as f:
+                        self.send_body(200, f.read(), ctypes[ext])
+                else:
+                    self.send_body(404, '{"error":"not found"}')
         elif p == "/healthz":
             self.send_body(200, '{"ok":true,"count":%d}' % len(load_questions()))
         else:

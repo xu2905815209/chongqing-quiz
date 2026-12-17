@@ -38,3 +38,9 @@
 ```bash
 python3 scripts/validate_questions.py data/questions.json
 ```
+
+## 带图题
+
+- 题图放 `data/images/`，命名 `年份-题号.png`（如 `2022-3.png`），题目加 `"image": "images/2022-3.png"`，前端在题干下方显示、可点开看大图。
+- 选项是图的题加 `"option_images": {"A":"images/2019-5-A.png", ...}`，图片显示在对应选项旁。
+- 图片从原卷裁切，保留清晰度、去掉无关题干；服务端登录后才提供图片，未登录拿不到。
