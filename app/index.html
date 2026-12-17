@@ -23,7 +23,12 @@ main{max-width:640px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-i
 .modes button.on{color:var(--red);border-bottom-color:var(--red)}
 .modes button small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:2px}
 .modes button.on small{color:var(--red)}
-.filters{display:flex;gap:8px;margin-top:10px}
+.filters{display:none;gap:8px;margin-top:10px}
+.filters.open{display:flex}
+.toolrow{display:flex;gap:8px;margin-top:10px}
+.toolrow button{padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--navy);font-size:13px;font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.stem:focus{outline:none}
 .filters select,.filters input{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px;color:var(--ink)}
 .progress{margin:14px 2px 10px;font-size:13px;color:var(--muted)}
 .progress .prow{display:flex;justify-content:space-between;align-items:baseline}
@@ -104,10 +109,10 @@ main{max-width:640px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-i
 <button data-m="wrong">错题重刷<small id="cntWrong"></small></button>
 </nav>
 <div class="offpanel" id="offpanel"></div>
-<div class="filters">
+<div class="toolrow"><button id="filterToggle" aria-expanded="false">筛选 ▾</button><button id="hfBtn2" style="color:var(--red)">高频速记</button></div>
+<div class="filters" id="filters">
 <select id="yearSel" aria-label="年份筛选"></select>
 <input id="search" type="search" placeholder="搜题干 / 选项" aria-label="搜索题目">
-<button id="hfBtn" style="flex:none;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--red);font-size:14px;font-weight:600">高频速记</button>
 </div>
 <div class="offpanel" id="hfpanel" style="white-space:pre-wrap;color:var(--ink)"></div>
 <div id="view"></div>
@@ -155,15 +160,16 @@ return '<button class="chapter" data-ch="'+esc(c.id)+'"><span><b>'+esc(c.name)+'
 document.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{chapterId=b.dataset.ch;chapterSub="sequence";buildQueue();renderQuestion();});
 }
 function current(){return queue[idx];}
+let focusStem=false;
 function renderQuestion(){
 renderCounts();const view=$("view");
 if(!queue.length){$("bottomnav").style.display="none";
 view.innerHTML='<div class="empty">'+((mode==="wrong"||chapterSub==="wrong")?"还没有错题。<br>答错的题会自动收进来，考前集中重刷。":"没有符合筛选的题目，换个年份或关键词试试。")+'</div>';return;}
 idx=Math.max(0,Math.min(idx,queue.length-1));const q=current();
 selected=new Set();answered=false;
-savedPos={mode,chapterId,id:q.id};LS.set("quiz-pos",savedPos);
+savedPos={mode,chapterId,chapterSub,queueIds:queue.map(x=>x.id),idx,id:q.id};LS.set("quiz-pos",savedPos);
 const subtools=mode==="chapter"?'<div class="subtools">'+[["sequence","本章顺序"],["random","本章随机"],["wrong","本章错题"]].map(([k,l])=>'<button data-sub="'+k+'" class="'+(chapterSub===k?"on":"")+'">'+l+'</button>').join("")+'</div>':"";
-const opts=Object.entries(q.options||{}).sort().map(([k,v])=>'<button class="opt" data-k="'+esc(k)+'" aria-label="选项 '+esc(k)+'"><span class="k">'+esc(k)+'</span><span>'+esc(v)+((q.option_images&&q.option_images[k])?'<br><img src="'+esc(imgSrc(q.option_images[k]))+'" alt="选项 '+esc(k)+' 图">':"")+'</span></button>').join("");
+const opts=Object.entries(q.options||{}).sort().map(([k,v])=>'<button class="opt" data-k="'+esc(k)+'" aria-pressed="false"><span class="k" aria-hidden="true">'+esc(k)+'</span><span>'+esc(k)+'、'+esc(v)+((q.option_images&&q.option_images[k])?'<br><img src="'+esc(imgSrc(q.option_images[k]))+'" alt="选项 '+esc(k)+' 图">':"")+'</span></button>').join("");
 view.innerHTML='<div class="progress"><div class="prow"><span class="ptitle">'+esc(q.year)+' 年真题 · '+(idx+1)+' / '+queue.length+'</span><span>已完成 '+Object.keys(answers).length+' 题</span></div><div class="bar"><i style="width:'+Math.round((idx+1)/queue.length*100)+'%"></i></div></div>'+subtools+
 '<article class="card"><span class="tag">'+esc(q.year)+' 年 · 第 '+esc(q.number)+' 题'+(q.chapter?' · '+esc(q.chapter):"")+'</span><div class="stem">'+esc(stemBlank(q.stem))+'</div>'+
 (q.image?'<img class="qimg" id="qimg" src="'+esc(imgSrc(q.image))+'" alt="题图，点击放大">':"")+
@@ -183,7 +189,7 @@ window.scrollTo(0,0);
 function renderKeep(){const q=current();buildQueue(q&&q.id);renderQuestion();}
 function pick(k,multi){if(answered)return;
 if(multi){selected.has(k)?selected.delete(k):selected.add(k);
-document.querySelectorAll(".opt").forEach(b=>b.classList.toggle("sel",selected.has(b.dataset.k)));}
+document.querySelectorAll(".opt").forEach(b=>{b.classList.toggle("sel",selected.has(b.dataset.k));b.setAttribute("aria-pressed",selected.has(b.dataset.k));});}
 else{selected=new Set([k]);grade();}}
 function grade(){
 const q=current();if(!q||answered)return;answered=true;
@@ -198,8 +204,8 @@ const fb=$("feedback");fb.className="feedback "+(ok?"ok":"bad");
 fb.innerHTML=(ok?"✓ 回答正确":"✗ 回答错误，已加入错题本")+" · 正确答案 <b>"+esc(ans)+"</b>"+(q.explanation?'<div class="expl">解析：'+esc(q.explanation)+"</div>":"");
 $("wrongBtn").textContent="☆ "+(wrong[q.id]?"移出错题本":"加入错题本");
 }
-$("prevBtn").onclick=()=>{if(idx>0){idx--;renderQuestion();}};
-$("nextBtn").onclick=()=>{if(idx<queue.length-1){idx++;renderQuestion();}};
+$("prevBtn").onclick=()=>{if(idx>0){idx--;focusStem=true;renderQuestion();}};
+$("nextBtn").onclick=()=>{if(idx<queue.length-1){idx++;focusStem=true;renderQuestion();}};
 $("lightbox").onclick=()=>$("lightbox").style.display="none";
 document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $("yearSel").onchange=e=>{yearFilter=e.target.value;if(mode==="chapter"&&!chapterId)renderChapterList();else{buildQueue();renderQuestion();}};
@@ -244,11 +250,12 @@ ib.onclick=async()=>{window._installPrompt.prompt();await window._installPrompt.
 if(b&&navigator.onLine&&!usingOffline){try{const r=await fetch("/api/offline-version");
 if(r.ok){const v=await r.json();if(v.version&&v.version!==b.version)toast("题库有新版本，点「更新离线包」同步");}}catch(e){}}
 }
-$("hfBtn").onclick=async()=>{const p=$("hfpanel");
+$("hfBtn2").onclick=async()=>{const p=$("hfpanel");
   if(p.style.display==="block"){p.style.display="none";return;}
   p.style.display="block";p.textContent="加载中…";
   try{const r=await fetch("/api/highfreq");p.textContent=r.ok?await r.text():"速记暂不可用（离线包未包含）";}
   catch(e){p.textContent="离线状态下速记暂不可用";}};
+$("filterToggle").onclick=()=>{const f=$("filters"),open=f.classList.toggle("open");$("filterToggle").setAttribute("aria-expanded",open);$("filterToggle").textContent=open?"筛选 ▴":"筛选 ▾";};
 $("offlineBtn").onclick=()=>{const p=$("offpanel");p.style.display=p.style.display==="block"?"none":"block";refreshOfflinePanel();};
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window._installPrompt=e;refreshOfflinePanel();});
 async function load(){
