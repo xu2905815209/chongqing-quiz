@@ -611,10 +611,12 @@ function m2Enter(kind){
 function renderM2Chapters(){
   viewCtx="math2";$("bottomnav").style.display="none";
   $("view").innerHTML='<button class="menuitem" id="backM2"><span>‹ 数学二急救包</span></button>'+
+   (m2Queue.length?'<button class="menuitem" id="backCard"><span>回到公式卡</span><small>继续第 '+(m2Idx+1)+' 条</small></button>':"")+
    m2Categories().map(([cat,list])=>{
      const known=list.filter(f=>m2State[f.id]==="known").length;
      return '<button class="chapter" data-cat="'+esc(cat)+'"><span><b>'+esc(cat)+'</b><br><small>已记住 '+known+' / '+list.length+'</small></span><span class="cnt">'+list.length+' 条</span></button>';}).join("");
   $("backM2").onclick=showMath2;
+  const bc=$("backCard");if(bc)bc.onclick=renderFormula;
   document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{
     m2Chapter=b.dataset.cat;m2Mode="chapter";
     m2Queue=M2.filter(f=>f.category===m2Chapter);m2Idx=0;renderFormula();});
@@ -623,22 +625,24 @@ function renderM2Chapters(){
 function renderFormula(){
   viewCtx="math2card";
   if(!m2Queue.length){$("bottomnav").style.display="none";
-    $("view").innerHTML='<button class="menuitem" id="backM2"><span>‹ 数学二急救包</span></button><div class="empty">这里还没有公式。<br>刷卡时点「还不会」或「加入重点」，就会收进来。</div>';
+    const emptyMsg={fav:"收藏还是空的。<br>刷卡时点「加入重点」，重点公式会收进来。",unknown:"没有未掌握的公式，状态不错。<br>刷卡时点「还不会」，会收进来重点复刷。",pitfall:"暂无带易错提醒的公式。",search:"没搜到匹配的公式，换个关键词试试。"}[m2Mode]||"这里还没有公式。";
+    $("view").innerHTML='<button class="menuitem" id="backM2"><span>‹ 数学二急救包</span></button><div class="empty">'+emptyMsg+'</div>';
     $("backM2").onclick=showMath2;return;}
   m2Idx=Math.max(0,Math.min(m2Idx,m2Queue.length-1));
   const f=m2Queue[m2Idx], st=m2State[f.id]||"";
-  const row=(label,val)=>val?'<div style="margin-top:12px"><div class="legend" style="font-weight:700;color:var(--navy)">'+label+'</div><div style="font-size:15px;line-height:1.65">'+esc(val)+'</div></div>':"";
-  $("view").innerHTML=
+  const row=(label,val)=>'<div style="margin-top:12px"><div class="legend" style="font-weight:700;color:var(--navy)">'+label+'</div><div style="font-size:15px;line-height:1.65'+(val?'':'color:var(--muted)')+'">'+esc(val||"未补充（原PDF未单列，刷到时自己补一句）")+'</div></div>';
+  $("view").innerHTML='<button class="menuitem" id="backM2menu"><span>‹ 数学二急救包</span><small>章节/随机/收藏</small></button>'+
    '<div class="progress"><div class="prow"><span class="ptitle">'+esc(f.category)+' · '+(m2Idx+1)+' / '+m2Queue.length+'</span><span>'+(st==="known"?"✓ 已记住":st==="unknown"?"还不会":"")+'</span></div>'+
    '<div class="bar"><i style="width:'+Math.round((m2Idx+1)/m2Queue.length*100)+'%"></i></div></div>'+
    '<article class="card"><span class="tag">'+esc(f.category)+' · 原PDF第 '+esc(f.sourcePage)+' 页</span>'+
    '<div class="stem" id="stem" tabindex="-1">'+esc(f.title)+'</div>'+
    '<div style="margin-top:14px;background:#f3efe4;border:1px solid var(--line);border-radius:13px;padding:16px;font-size:17px;line-height:1.8;word-break:break-word">'+esc(f.formula)+'</div>'+
    row("使用条件",f.conditions)+row("符号含义",f.symbols)+row("常见变形",f.commonVariants)+
-   (f.pitfalls?'<div style="margin-top:12px;color:var(--red);font-size:14.5px;line-height:1.65">⚠ '+esc(f.pitfalls)+'</div>':"")+
+   '<div style="margin-top:12px"><div class="legend" style="font-weight:700;color:var(--red)">一句话提醒</div><div style="font-size:15px;line-height:1.65;color:var(--red)">'+esc(f.pitfalls||"未补充：先记公式本体，条件和变形在做题时对照。")+'</div></div>'+
    '<div class="acts"><button id="m2Known" class="'+(st==="known"?"on":"")+'">记住了</button>'+
    '<button id="m2Unknown" class="'+(st==="unknown"?"on":"")+'">还不会</button>'+
    '<button id="m2Fav" class="'+(m2Fav[f.id]?"on":"")+'">'+(m2Fav[f.id]?"★ 已加入重点":"加入重点")+'</button></div></article>';
+  $("backM2menu").onclick=showMath2;
   $("m2Known").onclick=()=>{m2State[f.id]="known";m2Save();if(m2Idx<m2Queue.length-1)m2Idx++;renderFormula();};
   $("m2Unknown").onclick=()=>{m2State[f.id]="unknown";m2Save();renderFormula();};
   $("m2Fav").onclick=()=>{m2Fav[f.id]?delete m2Fav[f.id]:m2Fav[f.id]=true;m2Save();renderFormula();};
