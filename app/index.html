@@ -232,8 +232,8 @@ const fb=$("feedback");fb.className="feedback "+(ok?"ok":"bad");
 fb.innerHTML=(ok?"✓ 回答正确":"✗ 回答错误，已加入错题本")+" · 正确答案 <b>"+esc(ans)+"</b>"+(q.explanation?'<div class="expl">解析：'+esc(q.explanation)+"</div>":"");
 $("wrongBtn").textContent="☆ "+(wrong[q.id]?"移出错题本":"加入错题本");
 }
-$("prevBtn").onclick=()=>{if(viewCtx==="math2card"){if(m2Idx>0){m2Idx--;m2Revealed=m2Mode!=="random";renderFormula();}}else if(viewCtx==="exam"){if(examIdx>0){examIdx--;focusStem=true;renderExam();}}else if(viewCtx==="review"){if(reviewIdx>0){reviewIdx--;focusStem=true;renderReview();}}else if(idx>0){idx--;focusStem=true;renderQuestion();}};
-$("nextBtn").onclick=()=>{if(viewCtx==="math2card"){if(m2Idx<m2Queue.length-1){m2Idx++;m2Revealed=m2Mode!=="random";renderFormula();}}else if(viewCtx==="exam"){if(examIdx<exam.qids.length-1){examIdx++;focusStem=true;renderExam();}}else if(viewCtx==="review"){if(reviewIdx<reviewRec.qids.length-1){reviewIdx++;focusStem=true;renderReview();}}else if(idx<queue.length-1){idx++;focusStem=true;renderQuestion();}};
+$("prevBtn").onclick=()=>{if(viewCtx==="polcard"){if(polIdx>0){polIdx--;polRevealed=false;renderPolCard();}}else if(viewCtx==="math2card"){if(m2Idx>0){m2Idx--;m2Revealed=m2Mode!=="random";renderFormula();}}else if(viewCtx==="exam"){if(examIdx>0){examIdx--;focusStem=true;renderExam();}}else if(viewCtx==="review"){if(reviewIdx>0){reviewIdx--;focusStem=true;renderReview();}}else if(idx>0){idx--;focusStem=true;renderQuestion();}};
+$("nextBtn").onclick=()=>{if(viewCtx==="polcard"){if(polIdx<polQueue.length-1){polIdx++;polRevealed=false;renderPolCard();}}else if(viewCtx==="math2card"){if(m2Idx<m2Queue.length-1){m2Idx++;m2Revealed=m2Mode!=="random";renderFormula();}}else if(viewCtx==="exam"){if(examIdx<exam.qids.length-1){examIdx++;focusStem=true;renderExam();}}else if(viewCtx==="review"){if(reviewIdx<reviewRec.qids.length-1){reviewIdx++;focusStem=true;renderReview();}}else if(idx<queue.length-1){idx++;focusStem=true;renderQuestion();}};
 $("lightbox").onclick=()=>$("lightbox").style.display="none";
 document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $("yearSel").onchange=e=>{yearFilter=e.target.value;if(mode==="chapter"&&!chapterId)renderChapterList();else{buildQueue();renderQuestion();}};
@@ -247,6 +247,7 @@ function startApp(){
   const curExam=LS.get(EXAM_KEY,null);
   if(location.hash==="#/825/exam"&&curExam&&curExam.qids&&curExam.qids.every(id=>byId[id])){startExam();toast("已恢复未交卷的模拟");}
   else if(location.hash==="#/math2")showMath2();
+  else if(location.hash==="#/politics")showPolitics();
   else if(location.hash==="#/825")showPack();
   else if(location.hash==="#/825/scores")showScores();
   else if(location.hash==="#/825/practice")continuePractice();
@@ -321,9 +322,11 @@ function showHome(){setHash("#/");document.body.classList.remove("compact");
   const done=Object.keys(answers).length, exams=LS.get(SCORES_KEY,[]);
   $("view").innerHTML=
    '<button class="packcard" id="pack825"><b>重庆大学 825 专业课急救包</b><p>机械设计基础 · 2013–2025 真题 300 题<br>已答 '+done+' 题 · 错题 '+Object.keys(wrong).length+' 题 · 模拟成绩 '+exams.length+' 次</p><p class="go">进入 →</p></button>'+
-   '<button class="packcard" id="packMath"><b>数学二急救包</b><p>公式速查 · 按章节复习 · 随机抽查<br>考前查漏补缺</p><p class="go">进入 →</p></button>';
+   '<button class="packcard" id="packMath"><b>数学二急救包</b><p>公式速查 · 按章节复习 · 随机抽查<br>考前查漏补缺</p><p class="go">进入 →</p></button>'+
+   '<button class="packcard" id="packPol"><b>政治急救包</b><p>水字数 &amp; 抄材料攻略 · 红字默背卡片<br>先默一遍，点一下再看答案</p><p class="go">进入 →</p></button>';
   $("pack825").onclick=showPack;
   $("packMath").onclick=showMath2;
+  $("packPol").onclick=showPolitics;
   window.scrollTo(0,0);
 }
 function showPack(){setHash("#/825");document.body.classList.remove("compact");
@@ -552,7 +555,8 @@ function examOverview(){
   $("ovSubmit").onclick=()=>{closeDrawer();confirmSubmit();};
 }
 $("overviewBtn").onclick=()=>{
-  if(viewCtx==="math2card")m2Overview();
+  if(viewCtx==="polcard")polOverview();
+  else if(viewCtx==="math2card")m2Overview();
   else if(viewCtx==="exam")examOverview();
   else if(viewCtx==="review")showReviewOverview(reviewRec);
   else practiceOverview();};
@@ -665,6 +669,107 @@ function m2Overview(){
   openDrawer('<h3>公式目录 · 共 '+m2Queue.length+' 条</h3><div class="grid">'+
    m2Queue.map((f,i)=>'<button data-m2jump="'+i+'" class="'+(i===m2Idx?"cur ":"")+(m2State[f.id]==="known"?"done":m2State[f.id]==="unknown"?"bad":"")+'" aria-label="'+esc(f.title)+'">'+(i+1)+(m2Fav[f.id]?'<span class="dot">★</span>':"")+'</button>').join("")+'</div>');
   document.querySelectorAll("[data-m2jump]").forEach(b=>b.onclick=()=>{m2Idx=+b.dataset.m2jump;closeDrawer();renderFormula();});
+}
+
+/* ===== 政治急救包：红字默背卡片（与825/数二隔离） ===== */
+let POL=[], polQueue=[], polIdx=0, polMode="all", polRevealed=false;
+let polState=LS.get("politics-state",{}), polFav=LS.get("politics-fav",{});
+function polSave(){LS.set("politics-state",polState);LS.set("politics-fav",polFav);}
+async function loadPolitics(){
+  if(POL.length)return true;
+  try{const r=await fetch("/api/politics-cards");if(r.ok){POL=await r.json();return POL.length>0;}}catch(e){}
+  const b=await readOfflineBundle();
+  if(b&&Array.isArray(b.politics)&&b.politics.length){POL=b.politics;return true;}
+  return false;
+}
+function polSections(){const m=new Map();POL.forEach(c=>{if(!m.has(c.section))m.set(c.section,[]);m.get(c.section).push(c);});return[...m.entries()];}
+async function showPolitics(){
+  setHash("#/politics");viewCtx="politics";showPracticeChrome(false);$("bottomnav").style.display="none";
+  document.body.classList.remove("compact");
+  setHeader("政治","政治急救包","红字默背 · 先默后看");
+  if(!await loadPolitics()){$("view").innerHTML='<div class="empty">政治卡片加载失败，联网登录后再试。</div>';return;}
+  const known=POL.filter(c=>polState[c.id]==="known").length;
+  const unknown=POL.filter(c=>polState[c.id]==="unknown").length;
+  const fav=Object.keys(polFav).length;
+  const items=[
+    ["all","顺序默背","全部 "+POL.length+" 张 · 已记住 "+known],
+    ["random","随机抽查","打乱顺序默背"],
+    ["chapter","按部分背",polSections().length+" 个部分"],
+    ["unknown","还不会",unknown+" 张待复刷"],
+    ["fav","我的重点",fav+" 张收藏"]];
+  $("view").innerHTML='<button class="menuitem" id="backHome3"><span>‹ 考研急救包</span><small>切换科目包</small></button>'+
+   '<div class="card" style="margin-bottom:12px"><div class="stem" style="font-size:18px">帕拉迪宇考研政治水字数 &amp; 抄材料攻略</div><p class="legend">红字是题目，后面是要默出来的话。先在心里默一遍，再点卡片看答案 · 已记住 '+known+' / '+POL.length+' · 还不会 '+unknown+' · 重点 '+fav+'</p>'+
+   '<div class="bar"><i style="width:'+(POL.length?Math.round(known/POL.length*100):0)+'%"></i></div></div>'+
+   '<div style="display:flex;gap:8px;margin-bottom:12px"><input id="polSearch" type="search" placeholder="搜索红字 / 答案 / 部分" aria-label="搜索政治卡片" style="flex:1;padding:12px;border:1.5px solid var(--line);border-radius:11px;font-size:15px;background:#fff;color:var(--ink)"></div>'+
+   items.map(([k,t,d])=>'<button class="menuitem" data-pol="'+k+'"><span>'+t+'</span><small>'+esc(d)+'</small></button>').join("");
+  $("backHome3").onclick=showHome;
+  document.querySelectorAll("[data-pol]").forEach(b=>b.onclick=()=>polEnter(b.dataset.pol));
+  $("polSearch").addEventListener("input",e=>{
+    const kw=e.target.value.trim().toLowerCase();
+    let box=$("polResults");
+    if(!box){box=document.createElement("div");box.id="polResults";e.target.parentNode.after(box);}
+    if(!kw){box.innerHTML="";return;}
+    const hits=POL.filter(c=>(c.prompt+c.answer+c.section+c.group).toLowerCase().includes(kw));
+    box.innerHTML=hits.length?hits.slice(0,30).map(c=>'<button class="menuitem" data-polhit="'+c.id+'"><span style="color:var(--red)">'+esc(c.prompt)+'</span><small>'+esc(c.group)+'</small></button>').join("")
+      :'<div class="empty">没搜到匹配的卡片，换个关键词试试。</div>';
+    box.querySelectorAll("[data-polhit]").forEach(b=>b.onclick=()=>{
+      polQueue=hits;polMode="search";polIdx=hits.findIndex(c=>c.id===b.dataset.polhit);polRevealed=false;renderPolCard();});});
+  window.scrollTo(0,0);
+}
+function polEnter(kind){
+  polMode=kind;
+  if(kind==="chapter"){renderPolSections();return;}
+  if(kind==="all")polQueue=[...POL];
+  else if(kind==="random")polQueue=shuffled(POL);
+  else if(kind==="unknown")polQueue=POL.filter(c=>polState[c.id]==="unknown");
+  else if(kind==="fav")polQueue=POL.filter(c=>polFav[c.id]);
+  polIdx=0;polRevealed=false;renderPolCard();
+}
+function renderPolSections(){
+  viewCtx="politics";$("bottomnav").style.display="none";
+  $("view").innerHTML='<button class="menuitem" id="backPol"><span>‹ 政治急救包</span></button>'+
+   polSections().map(([sec,list])=>{
+     const known=list.filter(c=>polState[c.id]==="known").length;
+     return '<button class="chapter" data-sec="'+esc(sec)+'"><span><b>'+esc(sec)+'</b><br><small>已记住 '+known+' / '+list.length+'</small></span><span class="cnt">'+list.length+' 张</span></button>';}).join("");
+  $("backPol").onclick=showPolitics;
+  document.querySelectorAll("[data-sec]").forEach(b=>b.onclick=()=>{
+    polMode="chapter";polQueue=POL.filter(c=>c.section===b.dataset.sec);polIdx=0;polRevealed=false;renderPolCard();});
+  window.scrollTo(0,0);
+}
+function renderPolCard(){
+  viewCtx="polcard";
+  if(!polQueue.length){$("bottomnav").style.display="none";
+    const emptyMsg={fav:"重点还是空的。<br>默背时点「加入重点」，卡片会收进来。",unknown:"没有还不会的卡片，状态不错。<br>默背时点「还不会」，会收进来复刷。",search:"没搜到匹配的卡片，换个关键词试试。"}[polMode]||"这里还没有卡片。";
+    $("view").innerHTML='<button class="menuitem" id="backPol"><span>‹ 政治急救包</span></button><div class="empty">'+emptyMsg+'</div>';
+    $("backPol").onclick=showPolitics;return;}
+  polIdx=Math.max(0,Math.min(polIdx,polQueue.length-1));
+  const c=polQueue[polIdx], st=polState[c.id]||"";
+  $("view").innerHTML='<button class="menuitem" id="backPolMenu"><span>‹ 政治急救包</span><small>顺序/随机/还不会</small></button>'+
+   '<div class="progress"><div class="prow"><span class="ptitle">'+esc(c.section)+' · '+(polIdx+1)+' / '+polQueue.length+'</span><span>'+(st==="known"?"✓ 已记住":st==="unknown"?"还不会":"")+'</span></div>'+
+   '<div class="bar"><i style="width:'+Math.round((polIdx+1)/polQueue.length*100)+'%"></i></div></div>'+
+   '<article class="card"><span class="tag">'+esc(c.group)+' · 原PDF第 '+esc(c.sourcePage)+' 页</span>'+
+   '<div class="stem" id="stem" tabindex="-1" style="color:var(--red);font-size:26px;text-align:center;padding:14px 0 6px">'+esc(c.prompt)+'</div>'+
+   (polRevealed
+     ? '<div id="polAnswer" style="margin-top:14px;background:#f3efe4;border:1px solid var(--line);border-radius:13px;padding:16px;font-size:16.5px;line-height:1.85;white-space:pre-wrap;word-break:break-word">'+esc(c.answer)+'</div>'
+     : '<button id="polReveal" aria-label="显示答案" style="margin-top:14px;width:100%;min-height:150px;padding:22px;border:1.5px dashed var(--line);border-radius:13px;background:#f3efe4;font-size:16px;font-weight:700;color:var(--navy)">先默一遍<br><small style="font-weight:400;color:var(--muted)">点这里显示答案</small></button>')+
+   '<div class="acts"><button id="polKnown" class="'+(st==="known"?"on":"")+'">记住了</button>'+
+   '<button id="polUnknown" class="'+(st==="unknown"?"on":"")+'">还不会</button>'+
+   '<button id="polFav" class="'+(polFav[c.id]?"on":"")+'">'+(polFav[c.id]?"★ 已加入重点":"加入重点")+'</button></div></article>';
+  $("backPolMenu").onclick=showPolitics;
+  const rv=$("polReveal");if(rv)rv.onclick=()=>{polRevealed=true;renderPolCard();};
+  $("polKnown").onclick=()=>{polState[c.id]="known";polSave();if(polIdx<polQueue.length-1){polIdx++;polRevealed=false;}renderPolCard();};
+  $("polUnknown").onclick=()=>{polState[c.id]="unknown";polSave();polRevealed=true;renderPolCard();};
+  $("polFav").onclick=()=>{polFav[c.id]?delete polFav[c.id]:polFav[c.id]=true;polSave();renderPolCard();};
+  $("bottomnav").style.display="block";
+  $("prevBtn").disabled=polIdx<=0;$("nextBtn").disabled=polIdx>=polQueue.length-1;
+  $("nextBtn").textContent=polIdx>=polQueue.length-1?"最后一张":"下一张";
+  $("prevBtn").textContent="上一张";
+  window.scrollTo(0,0);
+}
+function polOverview(){
+  openDrawer('<h3>卡片目录 · 共 '+polQueue.length+' 张</h3><div class="grid">'+
+   polQueue.map((c,i)=>'<button data-poljump="'+i+'" class="'+(i===polIdx?"cur ":"")+(polState[c.id]==="known"?"done":polState[c.id]==="unknown"?"bad":"")+'" aria-label="'+esc(c.prompt)+'">'+(i+1)+(polFav[c.id]?'<span class="dot">★</span>':"")+'</button>').join("")+'</div>');
+  document.querySelectorAll("[data-poljump]").forEach(b=>b.onclick=()=>{polIdx=+b.dataset.poljump;polRevealed=false;closeDrawer();renderPolCard();});
 }
 
 load();

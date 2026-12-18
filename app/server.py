@@ -86,10 +86,18 @@ def offline_bundle():
                 math2 = json.load(f)
         except Exception:
             math2 = []
-    payload = json.dumps({"questions": qs, "images": images, "math2": math2}, ensure_ascii=False, sort_keys=True)
+    politics = []
+    pfp = os.path.join(BASE, "politics-cards.json")
+    if os.path.isfile(pfp):
+        try:
+            with open(pfp, encoding="utf-8") as f:
+                politics = json.load(f)
+        except Exception:
+            politics = []
+    payload = json.dumps({"questions": qs, "images": images, "math2": math2, "politics": politics}, ensure_ascii=False, sort_keys=True)
     version = hashlib.sha256(payload.encode()).hexdigest()
     return {"version": version, "count": len(qs), "image_count": len(images),
-            "questions": qs, "images": images, "math2": math2}
+            "questions": qs, "images": images, "math2": math2, "politics": politics}
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
@@ -133,6 +141,16 @@ class H(BaseHTTPRequestHandler):
                         self.send_body(200, f.read())
                 else:
                     self.send_body(404, '{"error":"not found"}')
+        elif p == "/api/politics-cards":
+            if not self.authed():
+                self.send_body(401, '{"error":"unauthorized"}')
+            else:
+                fp = os.path.join(BASE, "politics-cards.json")
+                if os.path.isfile(fp):
+                    with open(fp, encoding="utf-8") as f:
+                        self.send_body(200, f.read())
+                else:
+                    self.send_body(404, '{"error":"not found"}')
         elif p == "/api/highfreq":
             if not self.authed():
                 self.send_body(401, '{"error":"unauthorized"}')
@@ -170,7 +188,15 @@ class H(BaseHTTPRequestHandler):
                 else:
                     self.send_body(404, '{"error":"not found"}')
         elif p == "/healthz":
-            self.send_body(200, '{"ok":true,"count":%d}' % len(load_questions()))
+            pc = 0
+            pfp = os.path.join(BASE, "politics-cards.json")
+            if os.path.isfile(pfp):
+                try:
+                    with open(pfp, encoding="utf-8") as f:
+                        pc = len(json.load(f))
+                except Exception:
+                    pc = 0
+            self.send_body(200, '{"ok":true,"count":%d,"politics":%d}' % (len(load_questions()), pc))
         else:
             self.send_body(404, '{"error":"not found"}')
 
